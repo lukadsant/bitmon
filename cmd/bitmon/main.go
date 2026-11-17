@@ -578,9 +578,11 @@ func cmdPortal(args []string) {
 	}
 
 	file := args[0]
-	port := "8080"
+	initialPort := 8080
 	if len(args) >= 2 {
-		port = args[1]
+		if p, err := strconv.Atoi(args[1]); err == nil && p > 0 && p <= 65535 {
+			initialPort = p
+		}
 	}
 
 	pet, err := transport.LoadFromFile(file)
@@ -595,12 +597,23 @@ func cmdPortal(args []string) {
 		return
 	}
 
+	listener, actualPort, err := portal.ListenWithFallback(initialPort, 30)
+	if err != nil {
+		fmt.Printf("Erro ao vincular porta de rede: %v\n", err)
+		return
+	}
+	defer listener.Close()
+
+	if actualPort != initialPort {
+		fmt.Printf("\033[1;33m⚠️  Porta %d ocupada. Adaptado automaticamente para a porta %d!\033[0m\n", initialPort, actualPort)
+	}
+
 	ip, err := portal.GetLocalIP()
 	if err != nil {
 		ip = "127.0.0.1"
 	}
 
-	portalURL := fmt.Sprintf("http://%s:%s", ip, port)
+	portalURL := fmt.Sprintf("http://%s:%d", ip, actualPort)
 	qrCode, err := portal.RenderQRToTerminal(portalURL)
 
 	fmt.Println()
@@ -621,11 +634,11 @@ func cmdPortal(args []string) {
 		fmt.Printf(" (Não foi possível gerar QR Code: %v)\n", err)
 	}
 	fmt.Println("\033[1;36m===============================================================\033[0m")
-	fmt.Printf(" Servidor escutando em :%s. Pressione Ctrl+C para encerrar.\n", port)
+	fmt.Printf(" Servidor escutando em :%d. Pressione Ctrl+C para encerrar.\n", actualPort)
 	fmt.Println("\033[1;36m===============================================================\033[0m")
 	fmt.Println()
 
-	if err := http.ListenAndServe(":"+port, srv); err != nil {
+	if err := http.Serve(listener, srv); err != nil {
 		fmt.Printf("Servidor encerrado: %v\n", err)
 	}
 }

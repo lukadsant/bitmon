@@ -74,3 +74,28 @@ func GetLocalIP() (string, error) {
 
 	return "127.0.0.1", nil
 }
+
+// ListenWithFallback tenta vincular à porta preferencial. Se a porta estiver em uso,
+// tenta sequencialmente as próximas portas até maxAttempts vezes antes de falhar.
+func ListenWithFallback(preferredPort int, maxAttempts int) (net.Listener, int, error) {
+	if maxAttempts <= 0 {
+		maxAttempts = 1
+	}
+
+	var lastErr error
+	for offset := 0; offset <= maxAttempts; offset++ {
+		targetPort := preferredPort + offset
+		if targetPort > 65535 {
+			break
+		}
+
+		addr := fmt.Sprintf(":%d", targetPort)
+		listener, err := net.Listen("tcp", addr)
+		if err == nil {
+			return listener, targetPort, nil
+		}
+		lastErr = err
+	}
+
+	return nil, 0, fmt.Errorf("portal: could not bind port %d (tested %d ports): %w", preferredPort, maxAttempts, lastErr)
+}
