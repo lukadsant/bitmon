@@ -165,18 +165,28 @@ Desenha o sprite TrueColor do Bitmon ao lado da ficha com barras de Fome, Energi
 #### 📱 Portal Celular ↔ PC (Web App PWA & QR Code)
 Inicia um portal web local e desenha um QR Code direto no terminal para pareamento com smartphone:
 ```bash
-./bitmon portal draco.bitmon 8080
+./bitmon portal draco.bitmon
 ```
+- **Porta Adaptativa Inteligente:** Se a porta padrão (8080) já estiver ocupada por Docker, Apache ou outro serviço, o Bitmon testa e adapta automaticamente para a próxima porta livre (8081, 8082...), atualizando o QR Code na hora sem travar o sistema.
 - **Zero instalação no celular:** Abra no Safari ou Chrome do celular escaneando o QR Code da tela do seu computador.
 - **Embarque Atômico:** Toque em `🚀 Embarcar no Celular`. O Bitmon entra em viagem no PC (bloqueado contra cópias fantasmas) e passa a residir no armazenamento local do celular (`localStorage`).
-- **Treino na Rua:** Saia do computador, alimente e brinque com seu pet em qualquer lugar.
-- **Retorno ao Lar:** Ao voltar para a mesma rede do PC, toque em `🏠 Devolver ao PC`. Todo o XP e nível conquistados no celular são sincronizados de volta para o arquivo `.bitmon` do computador!
+- **Interação 100% Offline na Rua:** Saia de casa sem internet! O sprite do monstro continua visível e respirando (graças ao cache em Data URI), e ações como Alimentar, Brincar e Soneca geram XP, aumentam níveis e atualizam a estrutura binária com CRC32 autônomo no navegador do celular.
+- **Retorno via Wi-Fi:** Ao voltar para a mesma rede do PC, toque em `🏠 Devolver ao PC`. Todo o XP e nível conquistados no celular são sincronizados de volta para o arquivo `.bitmon` do computador!
 
-#### 📡 QR Code Beam 100% Offline (Sem Wi-Fi)
-Projeta os 64 bytes do monstro diretamente no terminal como um QR Code de alta densidade para transferência em qualquer lugar (mesmo no meio de uma floresta sem internet):
-```bash
-./bitmon beam draco.bitmon
-```
+#### 📡 Transferência 100% Offline (Sem Roteador nem Wi-Fi)
+Se você estiver na rua, em uma rede corporativa com isolamento de clientes ou no meio de uma floresta sem sinal:
+1. **Enviar do PC para o celular:**
+   ```bash
+   ./bitmon beam draco.bitmon
+   ```
+   Exibe o QR Code e string Base64 no terminal. No Web App do celular, toque em `📷 Importar` e cole ou escaneie o código.
+2. **Devolver do celular para o PC:**
+   No Web App do celular, toque em `📡 Código Offline` e copie o código. No terminal do PC, execute:
+   ```bash
+   ./bitmon receive draco.bitmon <código>
+   # Ou apenas ./bitmon receive draco.bitmon e cole quando solicitado
+   ```
+   O PC valida o CRC32, restaura o status para normal e grava o arquivo com todo o progresso!
 
 #### 🖼️ Exportador de Imagem PNG em Alta Resolução
 Gera uma imagem `.png` em pixel art nítida (ex: 256x256 pixels com escala 16x):
