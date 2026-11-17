@@ -549,11 +549,52 @@ const portalHTML = `<!DOCTYPE html>
     background: #d97706;
     border-color: #b45309;
   }
+  .btn-aux {
+    background: #4b5563;
+    border-color: #374151;
+    font-size: 0.75rem;
+    padding: 8px 4px;
+  }
   .status-bar {
     margin-top: 14px;
     font-size: 0.75rem;
     color: #9ca3af;
     text-align: center;
+  }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .modal-box {
+    background: #1f2937;
+    border: 3px solid #374151;
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 340px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .modal-box textarea {
+    width: 100%;
+    height: 70px;
+    background: #111827;
+    color: #10b981;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 0.75rem;
+    word-break: break-all;
+    resize: none;
   }
 </style>
 </head>
@@ -593,28 +634,119 @@ const portalHTML = `<!DOCTYPE html>
     <button id="transferBtn" class="btn btn-transfer btn-carrier" onclick="toggleCarrier()">
       🚀 Embarcar no Celular
     </button>
+
+    <button class="btn btn-aux" style="grid-column: span 1;" onclick="openScanModal()">📷<span>Importar</span></button>
+    <button class="btn btn-aux" style="grid-column: span 2;" onclick="openExportModal()">📡<span>Código Offline</span></button>
   </div>
 
   <div id="statusMsg" class="status-bar">Portal Wi-Fi Pronto</div>
+</div>
+
+<!-- Modal Exportar Código Offline -->
+<div id="exportModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 style="color:#10b981;">📡 Código do Bitmon</h3>
+    <p style="font-size:0.75rem; color:#9ca3af;">Copie para restaurar no PC via:<br><code style="color:#f59e0b;">./bitmon receive draco.bitmon</code></p>
+    <textarea id="exportB64" readonly></textarea>
+    <button class="btn btn-carrier" style="width:100%;" onclick="copyB64()">📋 Copiar Código</button>
+    <button class="btn" style="width:100%;" onclick="closeModal('exportModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- Modal Importar Código Offline -->
+<div id="scanModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 style="color:#3b82f6;">📷 Importar Bitmon</h3>
+    <p style="font-size:0.75rem; color:#9ca3af;">Cole a string Base64 ou URL bitmon:// gerada pelo PC:</p>
+    <textarea id="importB64" placeholder="Cole aqui bitmon://..."></textarea>
+    <button class="btn btn-carrier" style="width:100%;" onclick="importFromText()">📥 Carregar no Celular</button>
+    <button class="btn" style="width:100%;" onclick="closeModal('scanModal')">Fechar</button>
+  </div>
 </div>
 
 <script>
 let currentPet = null;
 let isMobileCarrier = !!localStorage.getItem("bitmon_carrier");
 
+// CRC32 IEEE 802.3 nativo em JS para manipulação 100% autônoma dos 64 bytes
+function crc32(bytes) {
+  let table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    table[i] = c;
+  }
+  let crc = 0 ^ (-1);
+  for (let i = 0; i < bytes.length; i++) {
+    crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+  }
+  return (crc ^ (-1)) >>> 0;
+}
+
+// Sincroniza os atributos JS de volta para a estrutura binária de 64 bytes
+function syncBinaryPayload(pet) {
+  if (!pet || !pet.b64) return;
+  try {
+    const binStr = atob(pet.b64);
+    const buf = new Uint8Array(64);
+    for (let i = 0; i < 64; i++) buf[i] = binStr.charCodeAt(i);
+
+    // Bytes 20..23: XP
+    buf[20] = (pet.xp >>> 24) & 0xFF;
+    buf[21] = (pet.xp >>> 16) & 0xFF;
+    buf[22] = (pet.xp >>> 8) & 0xFF;
+    buf[23] = pet.xp & 0xFF;
+
+    // Bytes 24..28: Level, Hunger, Energy, Happiness, Health
+    buf[24] = pet.level & 0xFF;
+    buf[25] = pet.hunger & 0xFF;
+    buf[26] = pet.energy & 0xFF;
+    buf[27] = pet.happiness & 0xFF;
+    buf[28] = 0; // HealthNormal
+
+    // Bytes 30..33: Generation
+    buf[30] = (pet.generation >>> 24) & 0xFF;
+    buf[31] = (pet.generation >>> 16) & 0xFF;
+    buf[32] = (pet.generation >>> 8) & 0xFF;
+    buf[33] = pet.generation & 0xFF;
+
+    // Bytes 46..49: LastCareTimestamp
+    const nowSec = Math.floor(Date.now() / 1000);
+    buf[46] = (nowSec >>> 24) & 0xFF;
+    buf[47] = (nowSec >>> 16) & 0xFF;
+    buf[48] = (nowSec >>> 8) & 0xFF;
+    buf[49] = nowSec & 0xFF;
+
+    // CRC32 sobre os primeiros 60 bytes
+    const sum = crc32(buf.subarray(0, 60));
+    buf[60] = (sum >>> 24) & 0xFF;
+    buf[61] = (sum >>> 16) & 0xFF;
+    buf[62] = (sum >>> 8) & 0xFF;
+    buf[63] = sum & 0xFF;
+
+    let res = "";
+    for (let i = 0; i < 64; i++) res += String.fromCharCode(buf[i]);
+    pet.b64 = btoa(res);
+  } catch (e) {
+    console.error("Falha ao sincronizar binario:", e);
+  }
+}
+
 async function loadBitmon() {
   try {
     const res = await fetch("/api/bitmon");
-    if (!res.ok) throw new Error("Erro ao consultar servidor");
+    if (!res.ok) throw new Error("Offline");
     const data = await res.json();
     currentPet = data;
     updateUI();
   } catch (err) {
     if (isMobileCarrier) {
       updateUI();
-      document.getElementById("statusMsg").innerText = "Modo Offline (Habitando Celular)";
+      document.getElementById("statusMsg").innerText = "Modo Portátil 100% Offline 📱";
     } else {
-      document.getElementById("statusMsg").innerText = "Conexão perdida com o PC";
+      document.getElementById("statusMsg").innerText = "Sem conexão com o PC (Use Importar Offline)";
     }
   }
 }
@@ -641,6 +773,11 @@ function updateUI() {
 
   if (!currentPet) return;
 
+  // Garante que o sprite seja exibido offline usando o data URI armazenado
+  if (currentPet.sprite_data_uri) {
+    document.getElementById("petSprite").src = currentPet.sprite_data_uri;
+  }
+
   document.getElementById("petName").innerText = currentPet.name;
   document.getElementById("petMeta").innerText = (currentPet.shape_name || "Pet") + " • " + (currentPet.element_name || "Neutro");
   document.getElementById("petLvl").innerText = currentPet.level;
@@ -656,7 +793,7 @@ function updateUI() {
 
 async function sendAction(act) {
   if (isMobileCarrier) {
-    // Treino offline no celular
+    // Treino e progressão 100% offline no celular!
     if (act === "feed") {
       currentPet.hunger = Math.max(0, currentPet.hunger - 20);
       currentPet.xp += 25;
@@ -669,9 +806,19 @@ async function sendAction(act) {
       currentPet.xp += 10;
     }
     currentPet.generation++;
+
+    // Verifica subida de nível
+    if (currentPet.xp >= currentPet.level * 100) {
+      currentPet.level++;
+      alert("✨ SUBIU DE NÍVEL! " + currentPet.name + " agora é Nível " + currentPet.level + "! 🎉");
+    }
+
+    // Atualiza bytes binários e recalcula CRC32
+    syncBinaryPayload(currentPet);
+
     localStorage.setItem("bitmon_carrier", JSON.stringify(currentPet));
     updateUI();
-    document.getElementById("statusMsg").innerText = "Cuidado registrado no celular!";
+    document.getElementById("statusMsg").innerText = "Cuidado registrado offline com sucesso!";
     return;
   }
 
@@ -711,7 +858,7 @@ async function toggleCarrier() {
       document.getElementById("statusMsg").innerText = "✨ Devolvido com sucesso ao PC!";
       alert("🎉 Bem-vindo de volta ao PC! O monstro retornou com todo o XP acumulado!");
     } catch (err) {
-      alert("Erro ao devolver ao PC: " + err.message);
+      alert("Sem conexão direta com o PC. Use o botão '📡 Código Offline' para devolver via terminal: ./bitmon receive!");
     }
   } else {
     // Embarcar no celular
@@ -724,10 +871,89 @@ async function toggleCarrier() {
       currentPet = traveler;
       updateUI();
       document.getElementById("statusMsg").innerText = "🚀 Embarcado com sucesso no celular!";
-      alert("🚀 Embarque concluído! Seu Bitmon agora está morando neste celular. Você pode fechar o PC ou ir pra rua cuidar dele!");
+      alert("🚀 Embarque concluído! Seu Bitmon agora reside no celular. Você pode fechar o PC e cuidar dele na rua offline!");
     } catch (err) {
       alert("Erro ao embarcar: " + err.message);
     }
+  }
+}
+
+function openExportModal() {
+  if (!currentPet || !currentPet.b64) {
+    alert("Nenhum Bitmon carregado no momento.");
+    return;
+  }
+  document.getElementById("exportB64").value = currentPet.b64;
+  document.getElementById("exportModal").style.display = "flex";
+}
+
+function copyB64() {
+  const txt = document.getElementById("exportB64");
+  txt.select();
+  navigator.clipboard.writeText(txt.value).then(() => {
+    alert("Código copiado! No terminal do PC execute: ./bitmon receive draco.bitmon e cole o código.");
+  });
+}
+
+function openScanModal() {
+  document.getElementById("importB64").value = "";
+  document.getElementById("scanModal").style.display = "flex";
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+function importFromText() {
+  let val = document.getElementById("importB64").value.trim();
+  val = val.replace(/^bitmon:\/\//, "");
+  if (!val) return;
+
+  try {
+    const raw = atob(val);
+    if (raw.length !== 64) {
+      alert("Tamanho incorreto: o pacote Bitmon deve ter exatamente 64 bytes.");
+      return;
+    }
+    if (raw.charCodeAt(0) !== 0x42 || raw.charCodeAt(1) !== 0x4D) {
+      alert("Magic Bytes inválidos: não é um arquivo Bitmon legítimo.");
+      return;
+    }
+
+    // Extrai atributos básicos
+    let name = "";
+    for (let i = 4; i < 20; i++) {
+      if (raw.charCodeAt(i) === 0) break;
+      name += raw.charAt(i);
+    }
+
+    const xp = (raw.charCodeAt(20)<<24) | (raw.charCodeAt(21)<<16) | (raw.charCodeAt(22)<<8) | raw.charCodeAt(23);
+    const lvl = raw.charCodeAt(24);
+    const hunger = raw.charCodeAt(25);
+    const energy = raw.charCodeAt(26);
+    const happy = raw.charCodeAt(27);
+    const gen = (raw.charCodeAt(30)<<24) | (raw.charCodeAt(31)<<16) | (raw.charCodeAt(32)<<8) | raw.charCodeAt(33);
+
+    currentPet = {
+      name: name || "Bitmon",
+      level: lvl,
+      xp: xp >>> 0,
+      hunger: hunger,
+      energy: energy,
+      happiness: happy,
+      generation: gen >>> 0,
+      b64: val,
+      shape_name: "Criatura",
+      element_name: "Importado"
+    };
+
+    localStorage.setItem("bitmon_carrier", JSON.stringify(currentPet));
+    isMobileCarrier = true;
+    closeModal("scanModal");
+    updateUI();
+    alert("🎉 " + currentPet.name + " importado com sucesso para o celular!");
+  } catch (err) {
+    alert("Código inválido: " + err.message);
   }
 }
 

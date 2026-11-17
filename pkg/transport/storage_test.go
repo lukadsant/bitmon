@@ -1,6 +1,7 @@
 package transport_test
 
 import (
+	"encoding/base64"
 	"os"
 	"path/filepath"
 	"testing"
@@ -92,5 +93,53 @@ func TestTravelWorkflow(t *testing.T) {
 	}
 	if homeFinal.XP <= pet.XP {
 		t.Errorf("expected home pet to retain gained XP from trip, got %d", homeFinal.XP)
+	}
+}
+
+func TestReceivePayload(t *testing.T) {
+	tmpDir := t.TempDir()
+	homePC := filepath.Join(tmpDir, "home_draco.bitmon")
+
+	pet := bitmon.New("Draco", bitmon.SpeciesCyberLizard)
+	pet.XP = 50
+	if err := transport.SaveToFile(homePC, pet); err != nil {
+		t.Fatalf("failed to save: %v", err)
+	}
+
+	// Put in transit
+	pet.Health = bitmon.HealthInTransit
+	_ = transport.SaveToFile(homePC, pet)
+
+	// Simulate updated pet from phone
+	phonePet := *pet
+	phonePet.Health = bitmon.HealthNormal
+	phonePet.XP = 500
+	phonePet.Level = 5
+	phoneData, err := phonePet.Encode()
+	if err != nil {
+		t.Fatalf("failed to encode: %v", err)
+	}
+
+	// 1. Test base64 string with bitmon:// prefix
+	b64Payload := "bitmon://" + base64.StdEncoding.EncodeToString(phoneData)
+	restored, err := transport.ReceivePayload(homePC, b64Payload)
+	if err != nil {
+		t.Fatalf("ReceivePayload failed: %v", err)
+	}
+
+	if restored.Health != bitmon.HealthNormal {
+		t.Errorf("expected HealthNormal, got %v", restored.Health)
+	}
+	if restored.XP != 500 {
+		t.Errorf("expected XP 500, got %d", restored.XP)
+	}
+
+	// Verify file on disk
+	diskLoaded, err := transport.LoadFromFile(homePC)
+	if err != nil {
+		t.Fatalf("failed to load disk file: %v", err)
+	}
+	if diskLoaded.XP != 500 || diskLoaded.Health != bitmon.HealthNormal {
+		t.Errorf("disk file not updated correctly: %+v", diskLoaded)
 	}
 }

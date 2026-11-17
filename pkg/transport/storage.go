@@ -1,8 +1,10 @@
 package transport
 
 import (
+	"encoding/base64"
 	"fmt"
 	"os"
+	"strings"
 
 	"bitmon/pkg/bitmon"
 )
@@ -89,4 +91,30 @@ func ReturnFromCarrier(homeFilePath, carrierFilePath string) error {
 	_ = os.Remove(carrierFilePath)
 
 	return nil
+}
+
+// ReceivePayload restaura o Bitmon na máquina local a partir de uma string Base64 ou URI bitmon://
+func ReceivePayload(homeFilePath string, rawPayload string) (*bitmon.Bitmon, error) {
+	s := strings.TrimSpace(rawPayload)
+	s = strings.TrimPrefix(s, "bitmon://")
+
+	data, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		return nil, fmt.Errorf("transport: invalid base64 payload: %w", err)
+	}
+
+	traveler, err := bitmon.Decode(data)
+	if err != nil {
+		return nil, fmt.Errorf("transport: invalid bitmon data: %w", err)
+	}
+
+	// Restaura status para ativo
+	traveler.Health = bitmon.HealthNormal
+	traveler.Generation++
+
+	if err := SaveToFile(homeFilePath, traveler); err != nil {
+		return nil, fmt.Errorf("transport: failed to save restored bitmon to %s: %w", homeFilePath, err)
+	}
+
+	return traveler, nil
 }

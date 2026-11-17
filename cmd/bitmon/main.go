@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -662,19 +663,54 @@ func cmdBeam(args []string) {
 		return
 	}
 
-	b64Payload := "bitmon://" + string(data)
+	b64Payload := "bitmon://" + base64.StdEncoding.EncodeToString(data)
 	qrCode, err := portal.RenderQRToTerminal(b64Payload)
 
 	fmt.Println()
 	fmt.Println("\033[1;35m===============================================================\033[0m")
 	fmt.Printf(" 📡 QR CODE BEAM 100%% OFFLINE: %s (%d bytes)\n", pet.Name, len(data))
 	fmt.Println("\033[1;35m===============================================================\033[0m")
+	fmt.Println(" Aponte a câmera do celular no Web App (ou leitor QR) para importar:")
+	fmt.Println()
 	if err == nil {
 		fmt.Print(qrCode)
 	} else {
 		fmt.Printf("Erro ao gerar QR: %v\n", err)
 	}
 	fmt.Println("\033[1;35m===============================================================\033[0m")
+	fmt.Printf(" String Base64: %s\n", base64.StdEncoding.EncodeToString(data))
+	fmt.Println("\033[1;35m===============================================================\033[0m")
+}
+
+func cmdReceive(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Uso: bitmon receive <arquivo.bitmon> [codigo_base64_ou_url]")
+		return
+	}
+
+	file := args[0]
+	payload := ""
+	if len(args) >= 2 {
+		payload = args[1]
+	} else {
+		fmt.Print("Cole o código Base64 ou URL exibido no celular: ")
+		scanner := bufio.NewScanner(os.Stdin)
+		if scanner.Scan() {
+			payload = scanner.Text()
+		}
+	}
+
+	pet, err := transport.ReceivePayload(file, payload)
+	if err != nil {
+		fmt.Printf("\033[1;31mErro ao receber Bitmon: %v\033[0m\n", err)
+		return
+	}
+
+	fmt.Println()
+	fmt.Println("\033[1;32m🎉 BITMON RECEBIDO COM SUCESSO!\033[0m")
+	fmt.Printf(" Monstro: \033[1;37m%s\033[0m | Nível: \033[1;33m%d\033[0m (XP: %d) | Geração: #%d\n", pet.Name, pet.Level, pet.XP, pet.Generation)
+	fmt.Printf(" Arquivo atualizado: \033[1;36m%s\033[0m\n", file)
+	fmt.Println()
 }
 
 func main() {
@@ -687,6 +723,7 @@ func main() {
 		fmt.Println("  bitmon live <arquivo.bitmon>             Modo virtual pet animado interativo")
 		fmt.Println("  bitmon portal <arquivo.bitmon> [porta]   Inicia Portal Web Local e QR Code para celular")
 		fmt.Println("  bitmon beam <arquivo.bitmon>             Exibe QR Code puro 100% offline dos 64 bytes")
+		fmt.Println("  bitmon receive <arquivo.bitmon> [b64]    Restaura no PC via código QR / Base64 do celular")
 		fmt.Println("  bitmon farm [diretorio]                  Modo Digi-Farm / Rancho Virtual com todos os Bitmons")
 		fmt.Println("  bitmon seed-farm [diretorio]             Gera 14 Bitmons cobrindo todos os formatos anatômicos")
 		fmt.Println("  bitmon gallery                           Exibe catálogo com os 14 formatos corporais")
@@ -720,6 +757,8 @@ func main() {
 		cmdPortal(args)
 	case "beam":
 		cmdBeam(args)
+	case "receive":
+		cmdReceive(args)
 	case "farm":
 		cmdFarm(args)
 	case "seed-farm":
