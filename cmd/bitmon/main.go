@@ -12,11 +12,13 @@ import (
 
 	"bitmon/pkg/bitmon"
 	"bitmon/pkg/farm"
+	"bitmon/pkg/portal"
 	"bitmon/pkg/render"
 	"bitmon/pkg/render/digimon"
 	"bitmon/pkg/render/shapes"
 	"bitmon/pkg/translator"
 	"bitmon/pkg/transport"
+	"net/http"
 )
 
 func printBanner() {
@@ -569,6 +571,99 @@ func cmdDump(args []string) {
 	fmt.Println(hex.Dump(data))
 }
 
+func cmdPortal(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Uso: bitmon portal <arquivo.bitmon> [porta]")
+		return
+	}
+
+	file := args[0]
+	port := "8080"
+	if len(args) >= 2 {
+		port = args[1]
+	}
+
+	pet, err := transport.LoadFromFile(file)
+	if err != nil {
+		fmt.Printf("Erro ao carregar Bitmon: %v\n", err)
+		return
+	}
+
+	srv, err := portal.NewServer(file)
+	if err != nil {
+		fmt.Printf("Erro ao iniciar servidor do portal: %v\n", err)
+		return
+	}
+
+	ip, err := portal.GetLocalIP()
+	if err != nil {
+		ip = "127.0.0.1"
+	}
+
+	portalURL := fmt.Sprintf("http://%s:%s", ip, port)
+	qrCode, err := portal.RenderQRToTerminal(portalURL)
+
+	fmt.Println()
+	fmt.Println("\033[1;36m===============================================================\033[0m")
+	fmt.Println("\033[1;33m       🚀 BITMON MOBILE PORTAL & BRIDGE (PC ↔ SMARTPHONE)      \033[0m")
+	fmt.Println("\033[1;36m===============================================================\033[0m")
+	fmt.Printf(" Monstro: \033[1;32m%s\033[0m (Nível %d | Geração #%d)\n", pet.Name, pet.Level, pet.Generation)
+	fmt.Printf(" Arquivo: %s\n", file)
+	fmt.Println()
+	fmt.Println(" Acesse no navegador do seu celular (conectado ao mesmo Wi-Fi):")
+	fmt.Printf(" 🔗 URL: \033[1;34m%s\033[0m\n", portalURL)
+	fmt.Println()
+	fmt.Println(" Ou aponte a câmera do celular para o QR Code abaixo:")
+	fmt.Println()
+	if err == nil {
+		fmt.Print(qrCode)
+	} else {
+		fmt.Printf(" (Não foi possível gerar QR Code: %v)\n", err)
+	}
+	fmt.Println("\033[1;36m===============================================================\033[0m")
+	fmt.Printf(" Servidor escutando em :%s. Pressione Ctrl+C para encerrar.\n", port)
+	fmt.Println("\033[1;36m===============================================================\033[0m")
+	fmt.Println()
+
+	if err := http.ListenAndServe(":"+port, srv); err != nil {
+		fmt.Printf("Servidor encerrado: %v\n", err)
+	}
+}
+
+func cmdBeam(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Uso: bitmon beam <arquivo.bitmon>")
+		return
+	}
+
+	file := args[0]
+	pet, err := transport.LoadFromFile(file)
+	if err != nil {
+		fmt.Printf("Erro ao carregar Bitmon: %v\n", err)
+		return
+	}
+
+	data, err := pet.Encode()
+	if err != nil {
+		fmt.Printf("Erro ao codificar: %v\n", err)
+		return
+	}
+
+	b64Payload := "bitmon://" + string(data)
+	qrCode, err := portal.RenderQRToTerminal(b64Payload)
+
+	fmt.Println()
+	fmt.Println("\033[1;35m===============================================================\033[0m")
+	fmt.Printf(" 📡 QR CODE BEAM 100%% OFFLINE: %s (%d bytes)\n", pet.Name, len(data))
+	fmt.Println("\033[1;35m===============================================================\033[0m")
+	if err == nil {
+		fmt.Print(qrCode)
+	} else {
+		fmt.Printf("Erro ao gerar QR: %v\n", err)
+	}
+	fmt.Println("\033[1;35m===============================================================\033[0m")
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		printBanner()
@@ -577,6 +672,8 @@ func main() {
 		fmt.Println("  bitmon inspect <arquivo.bitmon>          Inspeciona com Pixel Art em Alta Definição")
 		fmt.Println("  bitmon describe <arquivo.bitmon>         Traduz o monstro em biografia/lore e prompt para IA")
 		fmt.Println("  bitmon live <arquivo.bitmon>             Modo virtual pet animado interativo")
+		fmt.Println("  bitmon portal <arquivo.bitmon> [porta]   Inicia Portal Web Local e QR Code para celular")
+		fmt.Println("  bitmon beam <arquivo.bitmon>             Exibe QR Code puro 100% offline dos 64 bytes")
 		fmt.Println("  bitmon farm [diretorio]                  Modo Digi-Farm / Rancho Virtual com todos os Bitmons")
 		fmt.Println("  bitmon seed-farm [diretorio]             Gera 14 Bitmons cobrindo todos os formatos anatômicos")
 		fmt.Println("  bitmon gallery                           Exibe catálogo com os 14 formatos corporais")
@@ -606,6 +703,10 @@ func main() {
 		cmdEvoDemo(args)
 	case "live":
 		cmdLive(args)
+	case "portal":
+		cmdPortal(args)
+	case "beam":
+		cmdBeam(args)
 	case "farm":
 		cmdFarm(args)
 	case "seed-farm":
