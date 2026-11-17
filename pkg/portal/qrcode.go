@@ -22,7 +22,7 @@ var supportedVersions = []qrVersionInfo{
 	{version: 5, size: 37, dataBytes: 108, ecBytes: 26, alignCenter: 30},
 }
 
-// GF(256) com polinômio irredutível 0x11D
+// GF(256) com polinômio irredutível 0x11D (285)
 var (
 	gfExp [512]byte
 	gfLog [256]byte
@@ -52,9 +52,10 @@ func rsGeneratorPoly(degree int) []byte {
 	poly := []byte{1}
 	for i := 0; i < degree; i++ {
 		next := make([]byte, len(poly)+1)
+		factor := gfExp[i]
 		for j, c := range poly {
-			next[j] ^= gfMul(c, gfExp[i])
-			next[j+1] ^= c
+			next[j] ^= c
+			next[j+1] ^= gfMul(c, factor)
 		}
 		poly = next
 	}
@@ -63,21 +64,22 @@ func rsGeneratorPoly(degree int) []byte {
 
 func rsComputeRemainder(data []byte, degree int) []byte {
 	gen := rsGeneratorPoly(degree)
-	rem := make([]byte, degree)
-	for _, b := range data {
-		factor := b ^ rem[0]
-		copy(rem, rem[1:])
-		rem[degree-1] = 0
+	result := make([]byte, len(data)+degree)
+	copy(result, data)
+
+	for i := 0; i < len(data); i++ {
+		factor := result[i]
 		if factor != 0 {
-			for i := 0; i < degree; i++ {
-				rem[i] ^= gfMul(gen[len(gen)-1-i], factor)
+			for j, c := range gen {
+				result[i+j] ^= gfMul(c, factor)
 			}
 		}
 	}
-	return rem
+	return result[len(data):]
 }
 
 // GenerateQR gera a matriz booleana (true = preto/módulo ativo, false = branco)
+// estritamente em conformidade com o padrão ISO/IEC 18004
 func GenerateQR(text string) ([][]bool, error) {
 	textBytes := []byte(text)
 
@@ -109,11 +111,7 @@ func GenerateQR(text string) ([][]bool, error) {
 		for r := 0; r < 7; r++ {
 			for c := 0; c < 7; c++ {
 				isFunc[oy+r][ox+c] = true
-				if r == 0 || r == 6 || c == 0 || c == 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4) {
-					grid[oy+r][ox+c] = true
-				} else {
-					grid[oy+r][ox+c] = false
-				}
+				grid[oy+r][ox+c] = (r == 0 || r == 6 || c == 0 || c == 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4))
 			}
 		}
 		// Separadores em branco
@@ -148,36 +146,23 @@ func GenerateQR(text string) ([][]bool, error) {
 		for r := -2; r <= 2; r++ {
 			for c := -2; c <= 2; c++ {
 				isFunc[cy+r][cx+c] = true
-				if r == -2 || r == 2 || c == -2 || c == 2 || (r == 0 && c == 0) {
-					grid[cy+r][cx+c] = true
-				} else {
-					grid[cy+r][cx+c] = false
-				}
+				grid[cy+r][cx+c] = (r == -2 || r == 2 || c == -2 || c == 2 || (r == 0 && c == 0))
 			}
 		}
 	}
 
-	// 4. Módulo escuro (Dark module)
-	darkRow, darkCol := 4*vInfo.version+9, 8
-	isFunc[darkRow][darkCol] = true
-	grid[darkRow][darkCol] = true
+	// 4. Módulo escuro (Dark module) no canto inferior esquerdo do alinhamento vertical
+	isFunc[size-8][8] = true
+	grid[size-8][8] = true
 
 	// 5. Reservar áreas de informação de formato
 	for i := 0; i < 9; i++ {
-		if !isFunc[8][i] {
-			isFunc[8][i] = true
-		}
-		if !isFunc[i][8] {
-			isFunc[i][8] = true
-		}
+		isFunc[8][i] = true
+		isFunc[i][8] = true
 	}
 	for i := 0; i < 8; i++ {
-		if !isFunc[8][size-1-i] {
-			isFunc[8][size-1-i] = true
-		}
-		if !isFunc[size-1-i][8] {
-			isFunc[size-1-i][8] = true
-		}
+		isFunc[8][size-1-i] = true
+		isFunc[size-1-i][8] = true
 	}
 
 	// 6. Montagem dos dados (Codewords)
@@ -243,68 +228,72 @@ func GenerateQR(text string) ([][]bool, error) {
 		}
 	}
 
-	// 7. Distribuição dos bits no padrão zigue-zague
+	// 7. Distribuição dos bits no padrão zigue-zague conforme ISO/IEC 18004
+	// Começa no canto inferior direito (row: size-1, col: size-1) e sobe (inc = -1)
 	bitIdx := 0
-	right := size - 1
-	for right > 0 {
-		if right == 6 {
-			right-- // Pula a coluna vertical de sincronia
+	inc := -1
+	row := size - 1
+	for col := size - 1; col > 0; col -= 2 {
+		if col == 6 {
+			col-- // Pula a coluna vertical de sincronia
 		}
-		for vert := 0; vert < size; vert++ {
-			for j := 0; j < 2; j++ {
-				x := right - j
-				// Sobe nas colunas pares a partir da direita, desce nas ímpares
-				y := size - 1 - vert
-				if (right/2)%2 == 0 {
-					y = vert
-				}
-
+		for {
+			for c := 0; c < 2; c++ {
+				x := col - c
+				y := row
 				if !isFunc[y][x] {
 					bitVal := false
 					if bitIdx < len(allBits) {
 						bitVal = allBits[bitIdx]
 						bitIdx++
 					}
-					// Aplica Máscara 0: (y + x) % 2 == 0
+					// Aplica Máscara 0: (row + col) % 2 == 0
 					if (y+x)%2 == 0 {
 						bitVal = !bitVal
 					}
 					grid[y][x] = bitVal
 				}
 			}
+			row += inc
+			if row < 0 || row >= size {
+				row -= inc
+				inc = -inc
+				break
+			}
 		}
-		right -= 2
 	}
 
 	// 8. Informações de Formato (Nível L = 01, Máscara 0 = 000 -> 01000b)
 	// Código BCH(15, 5) para 01000b: formatBits = 0x77c4 (já com XOR mask 0x5412)
 	formatBits := 0x77c4
 	for i := 0; i < 15; i++ {
-		bit := (formatBits>>i)&1 == 1
-		if i <= 5 {
-			grid[8][i] = bit
-		} else if i == 6 {
-			grid[8][7] = bit
-		} else if i == 7 {
-			grid[8][8] = bit
-		} else if i == 8 {
-			grid[7][8] = bit
+		mod := (formatBits>>i)&1 == 1
+
+		// Vertical
+		if i < 6 {
+			grid[i][8] = mod
+		} else if i < 8 {
+			grid[i+1][8] = mod
 		} else {
-			grid[14-i][8] = bit
+			grid[size-15+i][8] = mod
 		}
 
+		// Horizontal
 		if i < 8 {
-			grid[size-1-i][8] = bit
+			grid[8][size-i-1] = mod
+		} else if i < 9 {
+			grid[8][15-i-1+1] = mod
 		} else {
-			grid[8][size-15+i] = bit
+			grid[8][15-i-1] = mod
 		}
 	}
 
 	return grid, nil
 }
 
-// RenderQRToTerminal renderiza a matriz usando caracteres Unicode de meio-bloco (▀, ▄, █, ' ')
-// permitindo exibir um QR Code nítido, compacto e 100% legível por câmeras de celular.
+// RenderQRToTerminal renderiza o QR Code no terminal usando caracteres de meio-bloco (▀, ▄, █, ' ')
+// com sequências ANSI 24-bit TrueColor explícitas (Fundo Branco Puro #FFFFFF e Frente Preta #000000)
+// e margem de 4 módulos (Quiet Zone ISO), garantindo leitura instantânea por câmeras de celular em qualquer terminal.
 func RenderQRToTerminal(text string) (string, error) {
 	grid, err := GenerateQR(text)
 	if err != nil {
@@ -312,7 +301,7 @@ func RenderQRToTerminal(text string) (string, error) {
 	}
 
 	n := len(grid)
-	quiet := 2 // Margem de segurança (quiet zone)
+	quiet := 4 // Margem de segurança obrigatória da norma ISO/IEC
 	totalSize := n + quiet*2
 
 	// Cria uma matriz expandida com a borda em branco (false = branco)
@@ -330,9 +319,16 @@ func RenderQRToTerminal(text string) (string, error) {
 		}
 	}
 
+	// Sequências ANSI TrueColor: Fundo 100% Branco (RGB 255,255,255), Frente 100% Preto (RGB 0,0,0)
+	const (
+		ansiWhiteBgBlackFg = "\033[48;2;255;255;255m\033[38;2;0;0;0m"
+		ansiReset          = "\033[0m"
+	)
+
 	var sb strings.Builder
-	// Processa 2 linhas verticais por linha de texto usando meio-bloco
 	for r := 0; r < totalSize; r += 2 {
+		sb.WriteString("  ") // Margem estética à esquerda
+		sb.WriteString(ansiWhiteBgBlackFg)
 		for c := 0; c < totalSize; c++ {
 			top := canvas[r][c]
 			bot := false
@@ -340,30 +336,22 @@ func RenderQRToTerminal(text string) (string, error) {
 				bot = canvas[r+1][c]
 			}
 
-			// Invertido para terminal com fundo escuro:
-			// No terminal escuro, imprimir caractere acende o pixel (branco).
-			// Fundo preto nativo do terminal = preto.
-			// Para QR Code: Módulo preto = espaço ' ' (ou inverter).
-			// Vamos usar a convenção padrão para terminais escuros (white-on-black):
-			// Branco = █ (aceso), Preto = ' ' (apagado).
-			// Se ambos forem pretos: ' '
-			// Se ambos forem brancos: █
-			// Se cima branco e baixo preto: ▀
-			// Se cima preto e baixo branco: ▄
-			if !top && !bot {
-				// Ambos brancos (módulos inativos/fundo) -> aceso
+			// Com fundo branco e frente preta:
+			// ▀ (meio-bloco superior): topo preto (frente), base branca (fundo)
+			// ▄ (meio-bloco inferior): topo branco (fundo), base preta (frente)
+			// █ (bloco cheio): ambos pretos (frente)
+			// ' ' (espaço): ambos brancos (fundo)
+			if top && bot {
 				sb.WriteString("█")
-			} else if top && bot {
-				// Ambos pretos (módulos do QR) -> apagado
+			} else if !top && !bot {
 				sb.WriteString(" ")
-			} else if !top && bot {
-				// Top branco, bot preto
+			} else if top && !bot {
 				sb.WriteString("▀")
 			} else {
-				// Top preto, bot branco
 				sb.WriteString("▄")
 			}
 		}
+		sb.WriteString(ansiReset)
 		sb.WriteString("\n")
 	}
 
