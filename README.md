@@ -1,0 +1,232 @@
+# 🐲 Bitmon Protocol (v1)
+
+```
+  ____  _ _                          
+ | __ )(_) |_ _ __ ___   ___  _ __  
+ |  _ \| | __| '_ ` _ \ / _ \| '_ \ 
+ | |_) | | |_| | | | | | (_) | | | |
+ |____/|_|\__|_| |_| |_|\___/|_| |_|
+   -- Portable 64-byte Bit Creatures Protocol --
+```
+
+> *"Criaturas que são dados puros e podem viver em qualquer lugar."*
+
+O **Bitmon Protocol** é uma especificação aberta para representação de criaturas virtuais autônomas, soberanas e portáteis através de uma estrutura binária ultra-compacta de **64 bytes (512 bits)**.
+
+O Bitmon não depende de servidores centrais, internet ou bancos de dados proprietários. Ele foi projetado para habitar e transitar livremente entre qualquer substrato físico capaz de armazenar ou transmitir bytes: **Tags RFID/NFC, Pendrives, Cartões SD, Microcontroladores (ESP32/Arduino), Memória RAM, Arquivos de Disco, Ondas Sem Fio (Wi-Fi/Bluetooth) ou até Folhas de Papel impressas com QR Code**.
+
+---
+
+## 🧬 1. A Filosofia: Genótipo vs. Fenótipo
+
+O coração do protocolo reside na separação estrita entre o dado e sua representação visual:
+
+```
+ [ ARQUIVO .bitmon (64 bytes de Dados Puros) ]  <--- GENÓTIPO (A Alma)
+                      │
+                      ▼
+            ┌──────────────────┐
+            │     TRADUTOR     │  <--- INTERPRETADOR / VIEW LAYER
+            └─────────┬────────┘
+                      │
+     ┌────────────────┼─────────────────┬──────────────────┐
+     ▼                ▼                 ▼                  ▼
+ [Terminal Retrô] [Telinha OLED]   [Língua Humana / Lore] [Prompt de IA / 3D]
+ Pixel Art 16x16  SSD1306 128x64   "Uma serpente..."      "High detail anime..."
+```
+
+### O Bitmon é como um "Arquivo MIDI" Biológico
+Um arquivo MIDI de música não guarda sons gravados; ele guarda apenas instruções numéricas puras (*"toque a nota Dó no tempo X"*). O teclado onde ele toca decide se vai soar como um sintetizador retrô 8-bit ou como uma orquestra sinfônica.
+Com o Bitmon é idêntico: **os 64 bytes guardam o DNA e o estado da criatura**. O dispositivo onde ele é aberto tem total liberdade para traduzi-lo em pixel art retrô, um modelo 3D moderno ou uma narrativa literária!
+
+### A Regra da Mitose (Abraçando a Natureza dos Bits)
+Em vez de implementar sistemas burocráticos de DRM e antipirataria que tentam impedir a cópia natural de arquivos:
+- Se um jogador copiar o arquivo `.bitmon` para outra máquina, o protocolo reconhece a duplicação como uma **Mitose Biológica**.
+- Uma nova ramificação genealógica nasce (`BranchID`), permitindo que as duas criaturas evoluam de formas diferentes e se reencontrem no futuro como irmãos de mesma linhagem ancestral!
+
+### A Pokébola Digital (Transporte Atômico)
+Ao transferir o Bitmon oficialmente para uma mídia física externa (como um pendrive ou tag RFID), o jogo coloca a cópia local no estado **`EM VIAGEM 🚀`**, garantindo a imersão de que o companheiro viajou fisicamente no seu chaveiro.
+
+### 🧭 O Paradoxo do Navio de Teseu: Qual Bitmon é o Verdadeiro?
+O clássico paradoxo filosófico questiona se um navio que teve todas as suas tábuas substituídas ao longo do tempo ainda é o mesmo navio. No Bitmon, quase todos os bytes mudam com o tempo: ele ganha XP, sobe de nível, adoece, cura e acumula milhares de gerações de cuidado. E caso o arquivo seja duplicado, uma cópia pode virar um guerreiro de fogo enquanto a outra vira um mago de gelo. **Qual deles é o verdadeiro?**
+
+A resposta do Protocolo Bitmon é: **Ambos são o verdadeiro.**
+- **A Matéria é Efêmera:** Quase todas as células do corpo humano são substituídas a cada 7 anos; não temos quase nenhum átomo de quando éramos crianças. O que nos define não é a matéria de carbono ou silício, mas a **continuidade da memória, da história e do DNA**.
+- **A Ilusão da Cópia:** No universo da informação pura, copiar não degrada a verdade. Se o Bitmon habita uma tag RFID, o emulador de Game Boy ou uma folha de papel, todos são a criatura real habitando suportes físicos distintos.
+- **Irmãos de Linhagem:** Ao passar por uma mitose, os monstros tornam-se como gêmeos univitelinos: partilham o mesmo DNA primordial (`GenesisDNA`), mas conquistam o direito sagrado de escrever seus próprios destinos.
+
+> *"O corpo pode ser de plástico, silício, onda de rádio ou papel. A verdadeira existência é a jornada da informação que se recusa a ser esquecida."*
+
+---
+
+## 💾 2. Especificação Binária dos 64 Bytes (Wire Format)
+
+Todos os inteiros multibyte utilizam **Big-Endian (Network Byte Order)**.
+
+| Offset | Tamanho | Tipo | Campo | Descrição |
+| :--- | :--- | :--- | :--- | :--- |
+| `0x00..0x01` | 2 bytes | `char[2]` | **Magic Bytes** | Deve ser sempre `0x42, 0x4D` (`"BM"`). |
+| `0x02` | 1 byte | `uint8` | **Version** | Versão do protocolo (atualmente `0x01`). |
+| `0x03` | 1 byte | `uint8` | **Species ID** | Identificador de espécie (0 a 255). |
+| `0x04..0x13` | 16 bytes | `char[16]` | **Name** | Nome da criatura em UTF-8 (padded com zeros). |
+| `0x14..0x17` | 4 bytes | `uint32` | **Experience (XP)** | Total de pontos de experiência. |
+| `0x18` | 1 byte | `uint8` | **Level** | Nível atual do Bitmon (1 a 100). |
+| `0x19` | 1 byte | `uint8` | **Hunger** | Nível de fome (0 = satisfeito, 100 = faminto). |
+| `0x1A` | 1 byte | `uint8` | **Energy** | Nível de energia (0 = exausto, 100 = cheio de energia). |
+| `0x1B` | 1 byte | `uint8` | **Happiness** | Nível de felicidade (0 = triste, 100 = eufórico). |
+| `0x1C` | 1 byte | `uint8` | **Health Status** | `0`=Normal, `1`=Dormindo, `2`=Doente, `3`=Em Viagem. |
+| `0x1D` | 1 byte | `uint8` | **Branch ID** | Identificador do ramo genealógico / mitose. |
+| `0x1E..0x21` | 4 bytes | `uint32` | **Generation** | Contador de ações e transferências. |
+| `0x22..0x29` | 8 bytes | `uint64` | **Birth Timestamp** | Unix Epoch (segundos) de nascimento. |
+| `0x2A..0x31` | 8 bytes | `uint64` | **Last Care** | Unix Epoch (segundos) da última interação. |
+| `0x32..0x3B` | 10 bytes | `bytes[10]` | **Genesis DNA** | 80 bits de entropia criptográfica imutável. |
+| `0x3C..0x3F` | 4 bytes | `uint32` | **CRC32 Checksum** | Checksum IEEE 802.3 sobre os primeiros 60 bytes. |
+
+**Tamanho Total Exato:** **64 bytes (512 bits)**.
+
+---
+
+## 🦴 3. A Taxonomia dos 14 Formatos Corporais (Shapes)
+
+Inspirado na classificação anatômica oficial de Pokémon (Bulbapedia), o protocolo organiza as espécies em **14 arquétipos corporais**, cada um com regras rígidas de compatibilidade de membros e física de locomoção:
+
+1. **Apenas Cabeça** (Flutuante com *Bobbing* vertical $\pm 1$ pixel — ex: *Gastly / Koffing*)
+2. **Cabeça e Pernas** (Passos bípedes curtos — ex: *Oddish / Torchic*)
+3. **Aquático com Barbatanas** (Ondulação fluida de nadadeiras — ex: *Magikarp / Goldeen*)
+4. **Insetoide** (Segmentado com múltiplas patas — ex: *Caterpie / Spinarak*)
+5. **Quadrúpede Clássico** (Apoio estável no solo em 4 patas — ex: *Bulbasaur / Eevee*)
+6. **Múltiplos Pares de Asas** (Batimento acelerado de asas — ex: *Butterfree / Scyther*)
+7. **Múltiplos Corpos / Enxame** (Sincronia de múltiplos núcleos — ex: *Dugtrio / Magneton*)
+8. **Tentáculos / Polimórfico** (Ondulação de tentáculos — ex: *Tentacool / Octillery*)
+9. **Cabeça e Base Terrestre** (Fixo no solo — ex: *Diglett / Weepinbell*)
+10. **Bípede com Cauda** (Postura ereta com cauda de equilíbrio — ex: *Charmander / Lucario*)
+11. **Bípede sem Cauda** (Silhueta humanoide compacta — ex: *Machop / Gardevoir*)
+12. **Alado / Par de Asas** (Voo por asas amplas — ex: *Pidgey / Zubat*)
+13. **Serpentino Sinuoso** (Rastejo lateral em curva senoidal — ex: *Ekans / Dratini*)
+14. **Cabeça e Braços Flutuante** (Braços laterais proeminentes — ex: *Geodude / Duskull*)
+
+---
+
+## 🐣 4. O Ciclo de Vida (Padrões de Pixel Art Digimon V-Pet)
+
+Inspirado nos clássicos **Digimon Virtual Pets da Bandai (1997)**, as criaturas crescem através de estágios de vida determinados pelo nível (`Level`):
+
+- **Bebê I / Fresh (Nível 1..5):** Esfera primordial compacta de $8\times 8$ a $10\times 10$ pixels no centro da tela. Olhos gigantes expressivos ($2\times 2$ e $3\times 3$) com **highlight branco de reflexo**.
+- **Bebê II / In-Training (Nível 6..14):** Esfera de $12\times 12$ pixels com orelhas/chifre, pezinhos e boquinha dentada afiada.
+- **Criança / Rookie (Nível 15..29):** Proporção *Chibi* $1:1$ com o **Shape anatômico desabrochado**.
+- **Campeão / Adulto (Nível 30..50):** Ocupa o grid de $16\times 16$ pixels até as bordas com garras e postura predatória plena.
+- **Mega / Cibernético (Nível 51..100):** Máxima complexidade, couraças metálicas e asas hiper-evoluídas.
+
+---
+
+## 🚀 5. Implementação de Referência (CLI em Go)
+
+Este repositório contém a **Implementação de Referência oficial em Go**, com terminal TrueColor 24-bit de alta definição (usando caracteres de meio-bloco Unicode `▀`) e exportador de imagens PNG sem dependências externas.
+
+### Compilação
+```bash
+go build -o bitmon cmd/bitmon/main.go
+```
+
+### Comandos Disponíveis
+
+#### 🏡 Rancho Virtual (Digi-Farm)
+Varre todos os arquivos `.bitmon` do diretório e exibe o rancho interativo lado a lado:
+```bash
+./bitmon farm
+# Pressione [A] para alimentar todos os residentes de uma vez!
+```
+
+#### 🌿 Povoar a Fazenda com os 14 Shapes
+Gera automaticamente 14 Bitmons autênticos cobrindo toda a taxonomia anatômica e diferentes estágios de vida:
+```bash
+./bitmon seed-farm .
+```
+
+#### 🎮 Modo Virtual Pet Animado (Ao Vivo)
+Inicia o simulador em tempo real com animação de respiração, sono e controles pelo teclado:
+```bash
+./bitmon live draco.bitmon
+# [A]limentar  |  [B]rincar (+XP)  |  [S]oneca  |  [Q]sair
+```
+
+#### 📖 Tradutor Semântico (Lore e Prompts de IA)
+Traduz os 64 bytes para biologia descritiva em português e prompt pronto para IAs gerarem arte em 4K ou modelos 3D:
+```bash
+./bitmon describe naja.bitmon
+```
+
+#### 🔍 Inspecionar Criatura
+Desenha o sprite TrueColor do Bitmon ao lado da ficha com barras de Fome, Energia e Felicidade:
+```bash
+./bitmon inspect draco.bitmon
+```
+
+#### 🖼️ Exportador de Imagem PNG em Alta Resolução
+Gera uma imagem `.png` em pixel art nítida (ex: 256x256 pixels com escala 16x):
+```bash
+./bitmon render-png draco.bitmon draco.png 16
+```
+
+#### 🚀 Viagem e Retorno (Transporte Físico)
+Exporta o monstro para um pendrive ou tag RFID, travando o arquivo local em modo de viagem:
+```bash
+./bitmon travel draco.bitmon /media/usb/draco.bitmon   # Bloqueia local, ativa no pendrive
+./bitmon return draco.bitmon /media/usb/draco.bitmon   # Restaura local com o XP ganho fora
+```
+
+#### 🏛️ Galeria de Formatos & Demonstração Evolutiva
+```bash
+./bitmon gallery          # Desfile visual dos 14 formatos corporais
+./bitmon evo-demo 10      # Demonstração evolutiva de 4 estágios da espécie 10
+```
+
+#### 🔬 Hex Dump dos 64 Bytes
+Inspeciona os bytes brutos ou converte para JSON:
+```bash
+./bitmon dump draco.bitmon          # Hex dump com offsets
+./bitmon dump draco.bitmon --json   # Representação JSON para depuração
+```
+
+---
+
+## 🐍 6. Interoperabilidade: Crie o seu Próprio Gerador!
+
+Como o Bitmon é um protocolo aberto, qualquer pessoa pode criar geradores ou leitores em qualquer linguagem.
+
+Veja como é simples gerar um Bitmon válido de 64 bytes em **Python puro** com apenas 30 linhas ([examples/python/generator.py](file:///home/lukadsant/wslcode/bitmon/examples/python/generator.py)):
+
+```python
+import struct, time, os, zlib
+
+def create_bitmon(name: str, species_id: int = 5) -> bytes:
+    name_bytes = name.encode('utf-8')[:16].ljust(16, b'\x00')
+    birth_time = int(time.time())
+    
+    # 60 bytes de payload em Big-Endian ('>')
+    payload = struct.pack(
+        ">2sBB16sIBBBBBBIQQ10s",
+        b"BM", 1, species_id, name_bytes,
+        150, 2, 10, 95, 90, 0, 0, 1,
+        birth_time, birth_time, os.urandom(10)
+    )
+    # Checksum CRC32 sobre os 60 bytes
+    crc = zlib.crc32(payload) & 0xffffffff
+    return payload + struct.pack(">I", crc)
+
+with open("meu_monstro.bitmon", "wb") as f:
+    f.write(create_bitmon("Solaris", 5))
+```
+
+Ao executar o script acima, o nosso aplicativo em Go abrirá o seu monstro gerado em Python com **100% de compatibilidade**!
+
+### 🌉 Conversores de Outros Jogos (Pokémon, Digimon, Chao Garden, MMOs)
+Quer entender como importar criaturas de outros jogos para o Bitmon e devolvê-las sem perda de dados (*Lossless Roundtrip*), ou como o protocolo lida com pets de MMOs?
+Consulte o guia completo:
+👉 **[Guia de Conversores Bidirecionais & Interoperabilidade](docs/CONVERTERS.md)**
+
+---
+
+## 📄 Licença
+
+Protocolo e código abertos sob a licença [MIT](LICENSE). Qualquer desenvolvedor, maker ou artista é livre para implementar o protocolo Bitmon em qualquer hardware, software ou jogo.
