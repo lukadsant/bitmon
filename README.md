@@ -162,6 +162,22 @@ Desenha o sprite TrueColor do Bitmon ao lado da ficha com barras de Fome, Energi
 ./bitmon inspect draco.bitmon
 ```
 
+#### 📱 Portal Celular ↔ PC (Web App PWA & QR Code)
+Inicia um portal web local e desenha um QR Code direto no terminal para pareamento com smartphone:
+```bash
+./bitmon portal draco.bitmon 8080
+```
+- **Zero instalação no celular:** Abra no Safari ou Chrome do celular escaneando o QR Code da tela do seu computador.
+- **Embarque Atômico:** Toque em `🚀 Embarcar no Celular`. O Bitmon entra em viagem no PC (bloqueado contra cópias fantasmas) e passa a residir no armazenamento local do celular (`localStorage`).
+- **Treino na Rua:** Saia do computador, alimente e brinque com seu pet em qualquer lugar.
+- **Retorno ao Lar:** Ao voltar para a mesma rede do PC, toque em `🏠 Devolver ao PC`. Todo o XP e nível conquistados no celular são sincronizados de volta para o arquivo `.bitmon` do computador!
+
+#### 📡 QR Code Beam 100% Offline (Sem Wi-Fi)
+Projeta os 64 bytes do monstro diretamente no terminal como um QR Code de alta densidade para transferência em qualquer lugar (mesmo no meio de uma floresta sem internet):
+```bash
+./bitmon beam draco.bitmon
+```
+
 #### 🖼️ Exportador de Imagem PNG em Alta Resolução
 Gera uma imagem `.png` em pixel art nítida (ex: 256x256 pixels com escala 16x):
 ```bash
