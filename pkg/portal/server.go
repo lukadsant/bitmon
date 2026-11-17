@@ -31,8 +31,9 @@ type BitmonResponse struct {
 	Hunger       uint8  `json:"hunger"`
 	Energy       uint8  `json:"energy"`
 	Happiness    uint8  `json:"happiness"`
-	Generation   uint32 `json:"generation"`
-	Base64       string `json:"b64"`
+	Generation    uint32 `json:"generation"`
+	Base64        string `json:"b64"`
+	SpriteDataURI string `json:"sprite_data_uri"`
 }
 
 // ActionRequest representa uma ação de cuidado recebida da interface
@@ -91,6 +92,21 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/checkin", s.handleCheckin)
 }
 
+func renderPetGrid(pet *bitmon.Bitmon) *render.PixelGrid {
+	stage := digimon.GetEvolutionStage(pet.Level)
+	switch stage {
+	case digimon.StageBaby:
+		return digimon.BuildBabySprite(pet.GenesisDNA, pet.Health, render.PoseIdle1)
+	case digimon.StageInTraining:
+		return digimon.BuildInTrainingSprite(pet.GenesisDNA, pet.Health, render.PoseIdle1)
+	default:
+		if pet.SpeciesID <= 5 {
+			return render.GenerateSprite(pet, render.PoseIdle1)
+		}
+		return shapes.BuildShapeSprite(pet.SpeciesID, pet.GenesisDNA, pet.Health, render.PoseIdle1)
+	}
+}
+
 func (s *Server) buildResponse(pet *bitmon.Bitmon) (*BitmonResponse, error) {
 	data, err := pet.Encode()
 	if err != nil {
@@ -116,23 +132,31 @@ func (s *Server) buildResponse(pet *bitmon.Bitmon) (*BitmonResponse, error) {
 		elemName = elementNames[elementID]
 	}
 
+	grid := renderPetGrid(pet)
+	pngBytes, _ := render.ExportPNG(grid, 10)
+	var spriteURI string
+	if len(pngBytes) > 0 {
+		spriteURI = "data:image/png;base64," + base64.StdEncoding.EncodeToString(pngBytes)
+	}
+
 	return &BitmonResponse{
-		Name:         pet.Name,
-		SpeciesID:    uint8(pet.SpeciesID),
-		SpeciesName:  pet.SpeciesName(),
-		ShapeID:      shapeID,
-		ShapeName:    shapeName,
-		ElementID:    elementID,
-		ElementName:  elemName,
-		Level:        pet.Level,
-		Health:       uint8(pet.Health),
-		HealthStatus: statusStr,
-		XP:           pet.XP,
-		Hunger:       pet.Hunger,
-		Energy:       pet.Energy,
-		Happiness:    pet.Happiness,
-		Generation:   pet.Generation,
-		Base64:       base64.StdEncoding.EncodeToString(data),
+		Name:          pet.Name,
+		SpeciesID:     uint8(pet.SpeciesID),
+		SpeciesName:   pet.SpeciesName(),
+		ShapeID:       shapeID,
+		ShapeName:     shapeName,
+		ElementID:     elementID,
+		ElementName:   elemName,
+		Level:         pet.Level,
+		Health:        uint8(pet.Health),
+		HealthStatus:  statusStr,
+		XP:            pet.XP,
+		Hunger:        pet.Hunger,
+		Energy:        pet.Energy,
+		Happiness:     pet.Happiness,
+		Generation:    pet.Generation,
+		Base64:        base64.StdEncoding.EncodeToString(data),
+		SpriteDataURI: spriteURI,
 	}, nil
 }
 
@@ -166,21 +190,7 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var grid *render.PixelGrid
-	stage := digimon.GetEvolutionStage(pet.Level)
-	switch stage {
-	case digimon.StageBaby:
-		grid = digimon.BuildBabySprite(pet.GenesisDNA, pet.Health, render.PoseIdle1)
-	case digimon.StageInTraining:
-		grid = digimon.BuildInTrainingSprite(pet.GenesisDNA, pet.Health, render.PoseIdle1)
-	default:
-		if pet.SpeciesID <= 5 {
-			grid = render.GenerateSprite(pet, render.PoseIdle1)
-		} else {
-			grid = shapes.BuildShapeSprite(pet.SpeciesID, pet.GenesisDNA, pet.Health, render.PoseIdle1)
-		}
-	}
-
+	grid := renderPetGrid(pet)
 	pngBytes, err := render.ExportPNG(grid, 10) // 16x16 -> 160x160 px
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

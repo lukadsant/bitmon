@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"bitmon/pkg/bitmon"
@@ -58,6 +59,9 @@ func TestServerGetBitmon(t *testing.T) {
 	}
 	if len(resp.Base64) == 0 {
 		t.Errorf("expected non-empty Base64 payload")
+	}
+	if !strings.HasPrefix(resp.SpriteDataURI, "data:image/png;base64,") {
+		t.Errorf("expected SpriteDataURI with png data, got: %s", resp.SpriteDataURI)
 	}
 }
 
