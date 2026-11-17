@@ -668,9 +668,12 @@ func cmdBeam(args []string) {
 
 	fmt.Println()
 	fmt.Println("\033[1;35m===============================================================\033[0m")
-	fmt.Printf(" 📡 QR CODE BEAM 100%% OFFLINE: %s (%d bytes)\n", pet.Name, len(data))
+	fmt.Printf(" 📡 TRANSMISSÃO ÓPTICA PURA (ZERO HTTP / 100%% OFFLINE)\n")
+	fmt.Printf(" Monstro: \033[1;37m%s\033[0m (%d bytes binários)\n", pet.Name, len(data))
 	fmt.Println("\033[1;35m===============================================================\033[0m")
-	fmt.Println(" Aponte a câmera do celular no Web App (ou leitor QR) para importar:")
+	fmt.Println(" Como importar no smartphone:")
+	fmt.Println(" 1. Abra o Bitmon no celular e toque no botão \033[1;33m[📷 Escanear]\033[0m.")
+	fmt.Println(" 2. Aponte a câmera do Bitmon para o código abaixo:")
 	fmt.Println()
 	if err == nil {
 		fmt.Print(qrCode)
@@ -678,7 +681,7 @@ func cmdBeam(args []string) {
 		fmt.Printf("Erro ao gerar QR: %v\n", err)
 	}
 	fmt.Println("\033[1;35m===============================================================\033[0m")
-	fmt.Printf(" String Base64: %s\n", base64.StdEncoding.EncodeToString(data))
+	fmt.Printf(" Código Base64: %s\n", base64.StdEncoding.EncodeToString(data))
 	fmt.Println("\033[1;35m===============================================================\033[0m")
 }
 

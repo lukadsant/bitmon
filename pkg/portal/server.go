@@ -389,6 +389,11 @@ const portalHTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bitmon">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f2937">
 <title>Bitmon Portal 🚀</title>
 <style>
   :root {
@@ -655,12 +660,23 @@ const portalHTML = `<!DOCTYPE html>
 
 <!-- Modal Importar Código Offline -->
 <div id="scanModal" class="modal-overlay">
-  <div class="modal-box">
-    <h3 style="color:#3b82f6;">📷 Importar Bitmon</h3>
-    <p style="font-size:0.75rem; color:#9ca3af;">Cole a string Base64 ou URL bitmon:// gerada pelo PC:</p>
-    <textarea id="importB64" placeholder="Cole aqui bitmon://..."></textarea>
-    <button class="btn btn-carrier" style="width:100%;" onclick="importFromText()">📥 Carregar no Celular</button>
-    <button class="btn" style="width:100%;" onclick="closeModal('scanModal')">Fechar</button>
+  <div class="modal-box" style="max-width:320px;">
+    <h3 style="color:#3b82f6;">📷 Escanear Bitmon</h3>
+    <p style="font-size:0.75rem; color:#9ca3af;">Aponte para o QR Code na tela do computador:</p>
+
+    <div style="position:relative; width:250px; height:250px; border-radius:14px; overflow:hidden; border:2px solid #3b82f6; background:#000; margin:6px 0;">
+      <video id="scannerVideo" playsinline autoplay muted style="width:100%; height:100%; object-fit:cover;"></video>
+      <div style="position:absolute; top:25px; left:25px; right:25px; bottom:25px; border:2px dashed #10b981; border-radius:10px; pointer-events:none;"></div>
+      <div id="scanStatus" style="position:absolute; bottom:6px; left:0; right:0; font-size:0.75rem; color:#10b981; text-align:center; background:rgba(0,0,0,0.7); padding:3px;">Iniciando câmera...</div>
+    </div>
+
+    <button id="togglePasteBtn" class="btn" style="font-size:0.75rem; padding:6px; width:100%;" onclick="togglePasteSection()">⌨️ Ou colar código / Base64</button>
+    <div id="pasteSection" style="display:none; width:100%; margin-top:6px;">
+      <textarea id="importB64" placeholder="Cole aqui o código ou bitmon://..." style="height:60px;"></textarea>
+      <button class="btn btn-carrier" style="width:100%; margin-top:4px;" onclick="importFromText()">📥 Carregar</button>
+    </div>
+
+    <button class="btn" style="width:100%; margin-top:6px;" onclick="closeModal('scanModal')">Fechar</button>
   </div>
 </div>
 
@@ -731,23 +747,6 @@ function syncBinaryPayload(pet) {
     pet.b64 = btoa(res);
   } catch (e) {
     console.error("Falha ao sincronizar binario:", e);
-  }
-}
-
-async function loadBitmon() {
-  try {
-    const res = await fetch("/api/bitmon");
-    if (!res.ok) throw new Error("Offline");
-    const data = await res.json();
-    currentPet = data;
-    updateUI();
-  } catch (err) {
-    if (isMobileCarrier) {
-      updateUI();
-      document.getElementById("statusMsg").innerText = "Modo Portátil 100% Offline 📱";
-    } else {
-      document.getElementById("statusMsg").innerText = "Sem conexão com o PC (Use Importar Offline)";
-    }
   }
 }
 
@@ -895,24 +894,97 @@ function copyB64() {
   });
 }
 
-function openScanModal() {
+let cameraStream = null;
+let cameraTimer = null;
+
+async function openScanModal() {
   document.getElementById("importB64").value = "";
+  document.getElementById("pasteSection").style.display = "none";
   document.getElementById("scanModal").style.display = "flex";
+  startCamera();
+}
+
+async function startCamera() {
+  const video = document.getElementById("scannerVideo");
+  const status = document.getElementById("scanStatus");
+  status.innerText = "Iniciando câmera...";
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }
+    });
+    video.srcObject = cameraStream;
+    await video.play();
+
+    if ('BarcodeDetector' in window) {
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      status.innerText = "Mira ativa. Aponte para a tela!";
+      cameraTimer = setInterval(async () => {
+        try {
+          const codes = await detector.detect(video);
+          if (codes && codes.length > 0) {
+            const raw = codes[0].rawValue;
+            if (raw) {
+              if (navigator.vibrate) navigator.vibrate(100);
+              closeModal("scanModal");
+              processImportPayload(raw);
+            }
+          }
+        } catch (e) {}
+      }, 200);
+    } else {
+      status.innerText = "Câmera ativa (Use Cole abaixo se não detectar)";
+      document.getElementById("pasteSection").style.display = "block";
+    }
+  } catch (err) {
+    status.innerText = "Câmera indisponível: " + err.message;
+    document.getElementById("pasteSection").style.display = "block";
+  }
+}
+
+function stopCamera() {
+  if (cameraTimer) {
+    clearInterval(cameraTimer);
+    cameraTimer = null;
+  }
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+}
+
+function togglePasteSection() {
+  const sec = document.getElementById("pasteSection");
+  sec.style.display = (sec.style.display === "none") ? "block" : "none";
 }
 
 function closeModal(id) {
+  if (id === "scanModal") {
+    stopCamera();
+  }
   document.getElementById(id).style.display = "none";
 }
 
 function importFromText() {
-  let val = document.getElementById("importB64").value.trim();
-  val = val.replace(/^bitmon:\/\//, "");
+  const val = document.getElementById("importB64").value.trim();
   if (!val) return;
+  processImportPayload(val);
+}
+
+function processImportPayload(val) {
+  let cleaned = val.trim();
+  // Trata prefixos de URL ou protocolo bitmon://
+  if (cleaned.includes("#b=")) {
+    cleaned = cleaned.split("#b=")[1];
+  } else if (cleaned.includes("?b=")) {
+    cleaned = cleaned.split("?b=")[1];
+  }
+  cleaned = cleaned.replace(/^bitmon:\/\//, "");
 
   try {
-    const raw = atob(val);
+    const raw = atob(cleaned);
     if (raw.length !== 64) {
-      alert("Tamanho incorreto: o pacote Bitmon deve ter exatamente 64 bytes.");
+      alert("Tamanho incorreto: o pacote Bitmon deve ter exatamente 64 bytes (lidos " + raw.length + ").");
       return;
     }
     if (raw.charCodeAt(0) !== 0x42 || raw.charCodeAt(1) !== 0x4D) {
@@ -920,7 +992,6 @@ function importFromText() {
       return;
     }
 
-    // Extrai atributos básicos
     let name = "";
     for (let i = 4; i < 20; i++) {
       if (raw.charCodeAt(i) === 0) break;
@@ -942,7 +1013,7 @@ function importFromText() {
       energy: energy,
       happiness: happy,
       generation: gen >>> 0,
-      b64: val,
+      b64: cleaned,
       shape_name: "Criatura",
       element_name: "Importado"
     };
@@ -951,13 +1022,36 @@ function importFromText() {
     isMobileCarrier = true;
     closeModal("scanModal");
     updateUI();
-    alert("🎉 " + currentPet.name + " importado com sucesso para o celular!");
+    alert("🎉 " + currentPet.name + " importado com sucesso via leitura óptica!");
   } catch (err) {
-    alert("Código inválido: " + err.message);
+    alert("Falha ao processar código: " + err.message);
   }
 }
 
-loadBitmon();
+async function loadBitmon() {
+  // Verifica se a URL contém payload anexado (#b= ou ?b=)
+  const hash = window.location.hash;
+  const search = window.location.search;
+  if (hash.includes("b=") || search.includes("b=")) {
+    processImportPayload(hash || search);
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/bitmon");
+    if (!res.ok) throw new Error("Offline");
+    const data = await res.json();
+    currentPet = data;
+    updateUI();
+  } catch (err) {
+    if (isMobileCarrier) {
+      updateUI();
+      document.getElementById("statusMsg").innerText = "Modo Portátil 100% Offline 📱";
+    } else {
+      document.getElementById("statusMsg").innerText = "Sem conexão com o PC (Use Importar Offline)";
+    }
+  }
+}
 </script>
 </body>
 </html>
