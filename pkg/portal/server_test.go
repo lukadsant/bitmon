@@ -1,0 +1,213 @@
+package portal
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+
+	"bitmon/pkg/bitmon"
+	"bitmon/pkg/transport"
+)
+
+func createTestBitmon(t *testing.T, dir string) string {
+	t.Helper()
+	pet := bitmon.New("Draco", bitmon.SpeciesCyberLizard)
+	pet.XP = 100
+	pet.Level = 5
+	path := filepath.Join(dir, "test_draco.bitmon")
+	if err := transport.SaveToFile(path, pet); err != nil {
+		t.Fatalf("failed to save test bitmon: %v", err)
+	}
+	return path
+}
+
+func TestServerGetBitmon(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/bitmon", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var resp BitmonResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("failed to unmarshal JSON: %v", err)
+	}
+
+	if resp.Name != "Draco" {
+		t.Errorf("expected name Draco, got %s", resp.Name)
+	}
+	if resp.Level != 5 {
+		t.Errorf("expected level 5, got %d", resp.Level)
+	}
+	if resp.HealthStatus != "Normal" {
+		t.Errorf("expected status Normal, got %s", resp.HealthStatus)
+	}
+	if len(resp.Base64) == 0 {
+		t.Errorf("expected non-empty Base64 payload")
+	}
+}
+
+func TestServerRenderPNG(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/render.png", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", w.Code)
+	}
+	if ct := w.Header().Get("Content-Type"); ct != "image/png" {
+		t.Errorf("expected Content-Type image/png, got %s", ct)
+	}
+	if w.Body.Len() == 0 {
+		t.Errorf("expected non-empty PNG body")
+	}
+}
+
+func TestServerActionFeed(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	actionReq := ActionRequest{Action: "feed"}
+	reqBody, _ := json.Marshal(actionReq)
+	req := httptest.NewRequest(http.MethodPost, "/api/action", bytes.NewReader(reqBody))
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var resp BitmonResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("failed to parse response: %v", err)
+	}
+
+	if resp.XP <= 100 {
+		t.Errorf("expected XP to increase from 100, got %d", resp.XP)
+	}
+}
+
+func TestServerCheckoutAndCheckin(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	// 1. Checkout (Embarque para o celular)
+	reqCheckout := httptest.NewRequest(http.MethodPost, "/api/checkout", nil)
+	wCheckout := httptest.NewRecorder()
+	srv.ServeHTTP(wCheckout, reqCheckout)
+
+	if wCheckout.Code != http.StatusOK {
+		t.Fatalf("checkout failed: %d: %s", wCheckout.Code, wCheckout.Body.String())
+	}
+
+	var travelerResp BitmonResponse
+	if err := json.Unmarshal(wCheckout.Body.Bytes(), &travelerResp); err != nil {
+		t.Fatalf("failed to parse checkout response: %v", err)
+	}
+
+	// The file on PC must now be in HealthInTransit
+	filePet, err := transport.LoadFromFile(filePath)
+	if err != nil {
+		t.Fatalf("failed to read file after checkout: %v", err)
+	}
+	if filePet.Health != bitmon.HealthInTransit {
+		t.Errorf("expected PC file to have HealthInTransit, got %d", filePet.Health)
+	}
+
+	// 2. Simulate phone training: decode base64, increase XP, encode back
+	travelerBytes, err := base64.StdEncoding.DecodeString(travelerResp.Base64)
+	if err != nil {
+		t.Fatalf("failed to decode traveler base64: %v", err)
+	}
+	phonePet, err := bitmon.Decode(travelerBytes)
+	if err != nil {
+		t.Fatalf("failed to decode phone pet: %v", err)
+	}
+
+	phonePet.XP += 500
+	phonePet.Level = 10
+	updatedBytes, err := phonePet.Encode()
+	if err != nil {
+		t.Fatalf("failed to encode phone pet: %v", err)
+	}
+	updatedB64 := base64.StdEncoding.EncodeToString(updatedBytes)
+
+	// 3. Checkin (Devolver ao PC)
+	checkinReq := CheckinRequest{Base64: updatedB64}
+	body, _ := json.Marshal(checkinReq)
+	reqCheckin := httptest.NewRequest(http.MethodPost, "/api/checkin", bytes.NewReader(body))
+	wCheckin := httptest.NewRecorder()
+	srv.ServeHTTP(wCheckin, reqCheckin)
+
+	if wCheckin.Code != http.StatusOK {
+		t.Fatalf("checkin failed: %d: %s", wCheckin.Code, wCheckin.Body.String())
+	}
+
+	// Verify that PC file is now restored with Normal health and new XP!
+	restoredPet, err := transport.LoadFromFile(filePath)
+	if err != nil {
+		t.Fatalf("failed to load restored file: %v", err)
+	}
+	if restoredPet.Health != bitmon.HealthNormal {
+		t.Errorf("expected HealthNormal, got %d", restoredPet.Health)
+	}
+	if restoredPet.XP != 600 {
+		t.Errorf("expected XP 600, got %d", restoredPet.XP)
+	}
+	if restoredPet.Level != 10 {
+		t.Errorf("expected Level 10, got %d", restoredPet.Level)
+	}
+}
+
+func TestServerGetHTML(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", w.Code)
+	}
+	if ct := w.Header().Get("Content-Type"); ct != "text/html; charset=utf-8" {
+		t.Errorf("expected text/html, got %s", ct)
+	}
+}
