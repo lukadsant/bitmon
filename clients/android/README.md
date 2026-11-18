@@ -61,17 +61,22 @@ clients/android/
 
 ---
 
-## 🚀 Como Compilar e Executar
+## 🚀 Como Compilar e Obter o APK
 
-### 1. Testes Unitários do Core (Linha de Comando)
-Os testes de compatibilidade binária de 64 bytes rodam diretamente no Gradle sem precisar do emulador:
+### 1. Compilar o APK via Linha de Comando (Sem Android Studio) ⚡
+Se você tem as ferramentas de linha de comando configuradas:
 ```bash
-./gradlew :core:test
+./gradlew assembleDebug
 ```
+O APK é gerado em:
+`app/build/outputs/apk/debug/app-debug.apk`
 
-### 2. Abrir no Android Studio
-1. Abra o **Android Studio**.
-2. Selecione **Open** e aponte para a pasta `clients/android/`.
-3. O Android Studio criará automaticamente o arquivo `local.properties` com o caminho do seu SDK Android.
-4. Conecte seu smartphone via USB com Depuração USB ativa ou inicie um emulador.
-5. Clique em **Run 'app'** (`Shift + F10`).
+### 2. Onde Baixar o APK Gerado:
+- **No Windows:** Já copiado diretamente para `C:\Users\lacky\Downloads\bitmon.apk`.
+- **Pelo Navegador do Celular:** Abra o `./bitmon portal <arquivo>`, escaneie o QR Code com a câmera do celular e toque no botão **"📱 Baixar App Nativo Android (.apk)"**.
+
+### 3. Abrir no Android Studio (Opcional - Para editar layouts visuais)
+1. Abra o **Android Studio** no Windows.
+2. Selecione **Open** e aponte para a pasta `clients/android/` (ou `\\wsl$\Ubuntu\home\lukadsant\wslcode\bitmon\clients\android`).
+3. Conecte seu smartphone via USB com Depuração USB ativa ou inicie um emulador.
+4. Clique em **Run 'app'** (`Shift + F10`).

@@ -271,3 +271,29 @@ func TestServerRawEndpoints(t *testing.T) {
 	}
 }
 
+func TestServerDownloadAPK(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/download/bitmon.apk", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	// Since clients/android/app/build/outputs/apk/debug/app-debug.apk exists, it should return 200 with APK Content-Type
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", w.Code)
+	}
+	if ct := w.Header().Get("Content-Type"); ct != "application/vnd.android.package-archive" {
+		t.Errorf("expected application/vnd.android.package-archive, got %s", ct)
+	}
+	if len(w.Body.Bytes()) == 0 {
+		t.Errorf("expected non-empty APK body")
+	}
+}
+
+

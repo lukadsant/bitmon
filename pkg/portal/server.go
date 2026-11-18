@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 
@@ -92,6 +93,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/checkout", s.handleCheckout)
 	s.mux.HandleFunc("/api/checkin", s.handleCheckin)
 	s.mux.HandleFunc("/api/raw", s.handleRaw)
+	s.mux.HandleFunc("/download/bitmon.apk", s.handleDownloadAPK)
 }
 
 func renderPetGrid(pet *bitmon.Bitmon) *render.PixelGrid {
@@ -431,6 +433,27 @@ func (s *Server) handleRaw(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (s *Server) handleDownloadAPK(w http.ResponseWriter, r *http.Request) {
+	candidates := []string{
+		"clients/android/app/build/outputs/apk/debug/app-debug.apk",
+		"bitmon.apk",
+		"/mnt/c/Users/lacky/Downloads/bitmon.apk",
+	}
+
+	for _, path := range candidates {
+		if data, err := os.ReadFile(path); err == nil && len(data) > 0 {
+			w.Header().Set("Content-Type", "application/vnd.android.package-archive")
+			w.Header().Set("Content-Disposition", `attachment; filename="bitmon.apk"`)
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(data)))
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(data)
+			return
+		}
+	}
+
+	http.Error(w, "APK não encontrado. Execute ./gradlew assembleDebug em clients/android/", http.StatusNotFound)
+}
+
 func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
@@ -702,6 +725,12 @@ const portalHTML = `<!DOCTYPE html>
   </div>
 
   <div id="statusMsg" class="status-bar">Portal Wi-Fi Pronto</div>
+
+  <div style="margin-top: 16px; text-align: center;">
+    <a href="/download/bitmon.apk" download="bitmon.apk" style="display: inline-block; padding: 10px 18px; background: #00E5FF; color: #12161A; font-weight: bold; border-radius: 8px; text-decoration: none; font-size: 0.85rem; box-shadow: 0 4px 10px rgba(0, 229, 255, 0.3);">
+      📱 Baixar App Nativo Android (.apk)
+    </a>
+  </div>
 </div>
 
 <!-- Modal Exportar Código Offline -->
