@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"bitmon/pkg/bitmon"
+	"bitmon/pkg/discovery"
 	"bitmon/pkg/farm"
 	"bitmon/pkg/portal"
 	"bitmon/pkg/render"
@@ -617,12 +618,28 @@ func cmdPortal(args []string) {
 	portalURL := fmt.Sprintf("http://%s:%d", ip, actualPort)
 	qrCode, err := portal.RenderQRToTerminal(portalURL)
 
+	hostName, _ := os.Hostname()
+	if hostName == "" {
+		hostName = "PC-Node"
+	}
+
+	beacon := discovery.NewBeacon(hostName, actualPort, func() []string {
+		if p, err := transport.LoadFromFile(file); err == nil {
+			return []string{p.Name, fmt.Sprintf("dna:%x", p.GenesisDNA[:4])}
+		}
+		return []string{pet.Name}
+	})
+	if err := beacon.Start(discovery.DefaultDiscoveryPort); err == nil {
+		defer beacon.Stop()
+	}
+
 	fmt.Println()
 	fmt.Println("\033[1;36m===============================================================\033[0m")
 	fmt.Println("\033[1;33m       🚀 BITMON MOBILE PORTAL & BRIDGE (PC ↔ SMARTPHONE)      \033[0m")
 	fmt.Println("\033[1;36m===============================================================\033[0m")
 	fmt.Printf(" Monstro: \033[1;32m%s\033[0m (Nível %d | Geração #%d)\n", pet.Name, pet.Level, pet.Generation)
 	fmt.Printf(" Arquivo: %s\n", file)
+	fmt.Printf(" 📡 LAN Discovery UDP Beacon ativo na porta :%d\n", discovery.DefaultDiscoveryPort)
 	fmt.Println()
 	fmt.Println(" Acesse no navegador do seu celular (conectado ao mesmo Wi-Fi):")
 	fmt.Printf(" 🔗 URL: \033[1;34m%s\033[0m\n", portalURL)
@@ -716,6 +733,57 @@ func cmdReceive(args []string) {
 	fmt.Println()
 }
 
+func cmdScanLAN() {
+	fmt.Println("🔍 Varrendo a rede local (UDP 9999) por nós e criaturas Bitmon...")
+	nodes, err := discovery.ScanLAN(discovery.DefaultDiscoveryPort, 1500*time.Millisecond)
+	if err != nil {
+		fmt.Printf("Erro ao varrer rede: %v\n", err)
+		return
+	}
+
+	if len(nodes) == 0 {
+		fmt.Println("Nenhum nó Bitmon encontrado na rede local.")
+		fmt.Println("Dica: Certifique-se de que outro nó está rodando 'bitmon portal <arquivo>' e que a porta UDP 9999 está liberada.")
+		return
+	}
+
+	fmt.Printf("\n✨ %d nó(s) Bitmon encontrado(s) na rede:\n\n", len(nodes))
+	fmt.Printf("  %-18s %-22s %-10s %s\n", "NÓ / DISPOSITIVO", "ENDEREÇO", "PORTA HTTP", "BITMONS RESIDENTES")
+	fmt.Printf("  %-18s %-22s %-10s %s\n", "------------------", "----------------------", "----------", "------------------")
+	for _, node := range nodes {
+		mons := strings.Join(node.Bitmons, ", ")
+		if mons == "" {
+			mons = "(vazio)"
+		}
+		fmt.Printf("  %-18s %-22s %-10d %s\n", node.NodeID, node.Address, node.HTTPPort, mons)
+	}
+	fmt.Println()
+}
+
+func cmdLocate(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Uso: bitmon locate <nome_ou_id>")
+		return
+	}
+	target := args[0]
+	fmt.Printf("📡 Perguntando na rede local: Onde está o Bitmon '%s'?...\n", target)
+	found, err := discovery.LocateBitmon(target, discovery.DefaultDiscoveryPort, 2*time.Second)
+	if err != nil {
+		fmt.Printf("Erro na busca: %v\n", err)
+		return
+	}
+	if found == nil {
+		fmt.Printf("❌ Bitmon '%s' não foi encontrado em nenhum dispositivo da rede.\n", target)
+		return
+	}
+
+	fmt.Println("\n🎉 Bitmon Localizado com Sucesso!")
+	fmt.Printf("  Nome / Alvo: %s\n", found.Target)
+	fmt.Printf("  Hospedeiro:  %s (%s)\n", found.NodeID, found.Address)
+	fmt.Printf("  Portal HTTP: http://%s:%d\n", found.Address, found.HTTPPort)
+	fmt.Printf("  Download:    curl -s http://%s:%d/api/raw -o %s.bitmon\n\n", found.Address, found.HTTPPort, strings.ToLower(found.Target))
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		printBanner()
@@ -725,6 +793,8 @@ func main() {
 		fmt.Println("  bitmon describe <arquivo.bitmon>         Traduz o monstro em biografia/lore e prompt para IA")
 		fmt.Println("  bitmon live <arquivo.bitmon>             Modo virtual pet animado interativo")
 		fmt.Println("  bitmon portal <arquivo.bitmon> [porta]   Inicia Portal Web Local e QR Code para celular")
+		fmt.Println("  bitmon scan-lan                          Varre a rede local por nós e Bitmons ativos")
+		fmt.Println("  bitmon locate <nome_ou_id>               Pergunta na rede local onde está uma criatura")
 		fmt.Println("  bitmon beam <arquivo.bitmon>             Exibe QR Code puro 100% offline dos 64 bytes")
 		fmt.Println("  bitmon receive <arquivo.bitmon> [b64]    Restaura no PC via código QR / Base64 do celular")
 		fmt.Println("  bitmon farm [diretorio]                  Modo Digi-Farm / Rancho Virtual com todos os Bitmons")
@@ -758,6 +828,10 @@ func main() {
 		cmdLive(args)
 	case "portal":
 		cmdPortal(args)
+	case "scan-lan":
+		cmdScanLAN()
+	case "locate":
+		cmdLocate(args)
 	case "beam":
 		cmdBeam(args)
 	case "receive":

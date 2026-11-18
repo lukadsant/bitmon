@@ -90,6 +90,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/action", s.handleAction)
 	s.mux.HandleFunc("/api/checkout", s.handleCheckout)
 	s.mux.HandleFunc("/api/checkin", s.handleCheckin)
+	s.mux.HandleFunc("/api/raw", s.handleRaw)
 }
 
 func renderPetGrid(pet *bitmon.Bitmon) *render.PixelGrid {
@@ -372,6 +373,62 @@ func (s *Server) handleCheckin(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(resp)
+}
+
+func (s *Server) handleRaw(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		s.mu.Lock()
+		defer s.mu.Unlock()
+
+		pet, err := transport.LoadFromFile(s.filePath)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		data, err := pet.Encode()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", fmt.Sprintf("%d", len(data)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(data)
+
+	case http.MethodPost:
+		buf := make([]byte, 128)
+		n, err := r.Body.Read(buf)
+		if n == 0 && err != nil {
+			http.Error(w, "empty body", http.StatusBadRequest)
+			return
+		}
+
+		importedPet, err := bitmon.Decode(buf[:n])
+		if err != nil {
+			http.Error(w, fmt.Sprintf("invalid bitmon binary: %v", err), http.StatusBadRequest)
+			return
+		}
+
+		s.mu.Lock()
+		defer s.mu.Unlock()
+
+		importedPet.Health = bitmon.HealthNormal
+		importedPet.Generation++
+
+		if err := transport.SaveToFile(s.filePath, importedPet); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("OK"))
+
+	default:
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+	}
 }
 
 func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {

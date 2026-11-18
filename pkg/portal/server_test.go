@@ -215,3 +215,59 @@ func TestServerGetHTML(t *testing.T) {
 		t.Errorf("expected text/html, got %s", ct)
 	}
 }
+
+func TestServerRawEndpoints(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	// 1. GET /api/raw -> should return 64 bytes
+	req := httptest.NewRequest(http.MethodGet, "/api/raw", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /api/raw failed: %d", w.Code)
+	}
+	if len(w.Body.Bytes()) != 64 {
+		t.Fatalf("expected 64 bytes, got %d", len(w.Body.Bytes()))
+	}
+
+	// Unpack and verify
+	mon, err := bitmon.Decode(w.Body.Bytes())
+	if err != nil {
+		t.Fatalf("failed to decode raw bytes: %v", err)
+	}
+	if mon.Name != "Draco" {
+		t.Errorf("expected Draco, got %s", mon.Name)
+	}
+
+	// 2. POST /api/raw -> modify and send back 64 bytes
+	mon.XP = 999
+	updatedBytes, err := mon.Encode()
+	if err != nil {
+		t.Fatalf("failed to encode: %v", err)
+	}
+
+	reqPost := httptest.NewRequest(http.MethodPost, "/api/raw", bytes.NewReader(updatedBytes))
+	wPost := httptest.NewRecorder()
+	srv.ServeHTTP(wPost, reqPost)
+
+	if wPost.Code != http.StatusOK {
+		t.Fatalf("POST /api/raw failed: %d", wPost.Code)
+	}
+
+	// Verify file was updated
+	diskPet, err := transport.LoadFromFile(filePath)
+	if err != nil {
+		t.Fatalf("failed to load updated file: %v", err)
+	}
+	if diskPet.XP != 999 {
+		t.Errorf("expected XP 999, got %d", diskPet.XP)
+	}
+}
+
