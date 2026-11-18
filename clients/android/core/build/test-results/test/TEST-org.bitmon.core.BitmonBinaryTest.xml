@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="org.bitmon.core.BitmonBinaryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-18T01:10:18" hostname="D-Sant" time="0.06">
-  <properties/>
-  <testcase name="testCorruptedChecksumRejection()" classname="org.bitmon.core.BitmonBinaryTest" time="0.039"/>
-  <testcase name="testRoundtripDracoEncode()" classname="org.bitmon.core.BitmonBinaryTest" time="0.014"/>
-  <testcase name="testDecodeDracoHex()" classname="org.bitmon.core.BitmonBinaryTest" time="0.003"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
