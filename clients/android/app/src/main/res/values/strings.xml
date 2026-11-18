@@ -1,10 +1,12 @@
 <resources>
     <string name="app_name">Bitmon</string>
-    <string name="scan_lan">Escanear Rede Local (LAN)</string>
-    <string name="locate_bitmon">Onde está meu Bitmon?</string>
-    <string name="search_hint">Nome ou ID do Bitmon...</string>
+    <string name="scan_lan">📡 Radar LAN (UDP 9999)</string>
+    <string name="locate_bitmon">Buscar / Conectar</string>
+    <string name="search_hint">IP do PC (ex: 192.168.1.3:8081) ou nome...</string>
     <string name="no_nodes">Nenhum nó Bitmon detectado ainda.</string>
     <string name="feed">🍖 Alimentar</string>
     <string name="play">⚽ Brincar</string>
-    <string name="sync_pc">⬆️ Sincronizar com PC</string>
+    <string name="checkout_btn">🚀 Transportar para o Celular</string>
+    <string name="checkin_btn">🏠 Devolver para a Sala PC</string>
+    <string name="sync_pc">🏠 Devolver para a Sala PC</string>
 </resources>

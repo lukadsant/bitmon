@@ -329,5 +329,78 @@ func TestActionBlockedWhenInTransit(t *testing.T) {
 	}
 }
 
+func TestServerRawCheckoutAndCheckin(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	// 1. Checkout via POST /api/raw?action=checkout
+	reqCheckout := httptest.NewRequest(http.MethodPost, "/api/raw?action=checkout", nil)
+	wCheckout := httptest.NewRecorder()
+	srv.ServeHTTP(wCheckout, reqCheckout)
+
+	if wCheckout.Code != http.StatusOK {
+		t.Fatalf("raw checkout failed: %d", wCheckout.Code)
+	}
+
+	travelerBytes := wCheckout.Body.Bytes()
+	if len(travelerBytes) != bitmon.BinaryPacketSize {
+		t.Fatalf("expected 64 bytes, got %d", len(travelerBytes))
+	}
+
+	traveler, err := bitmon.Decode(travelerBytes)
+	if err != nil {
+		t.Fatalf("failed to decode traveler: %v", err)
+	}
+	if traveler.Health != bitmon.HealthNormal {
+		t.Errorf("expected traveler HealthNormal, got %d", traveler.Health)
+	}
+
+	// Verify PC room is locked in HealthInTransit
+	pcPet, err := transport.LoadFromFile(filePath)
+	if err != nil {
+		t.Fatalf("failed to load PC pet: %v", err)
+	}
+	if pcPet.Health != bitmon.HealthInTransit {
+		t.Errorf("expected PC pet to be in transit, got %d", pcPet.Health)
+	}
+
+	// Subsequent checkout should fail with 409 Conflict
+	wCheckout2 := httptest.NewRecorder()
+	srv.ServeHTTP(wCheckout2, reqCheckout)
+	if wCheckout2.Code != http.StatusConflict {
+		t.Errorf("expected 409 Conflict on double checkout, got %d", wCheckout2.Code)
+	}
+
+	// 2. Return via POST /api/raw
+	traveler.XP += 50
+	travelerBytesUpdated, _ := traveler.Encode()
+
+	reqCheckin := httptest.NewRequest(http.MethodPost, "/api/raw", bytes.NewReader(travelerBytesUpdated))
+	wCheckin := httptest.NewRecorder()
+	srv.ServeHTTP(wCheckin, reqCheckin)
+
+	if wCheckin.Code != http.StatusOK {
+		t.Fatalf("raw checkin failed: %d", wCheckin.Code)
+	}
+
+	// Verify PC room has pet back with HealthNormal and updated XP
+	pcPetReturned, err := transport.LoadFromFile(filePath)
+	if err != nil {
+		t.Fatalf("failed to reload PC pet: %v", err)
+	}
+	if pcPetReturned.Health != bitmon.HealthNormal {
+		t.Errorf("expected PC pet HealthNormal after return, got %d", pcPetReturned.Health)
+	}
+	if pcPetReturned.XP != traveler.XP {
+		t.Errorf("expected PC pet XP %d, got %d", traveler.XP, pcPetReturned.XP)
+	}
+}
+
+
 
 

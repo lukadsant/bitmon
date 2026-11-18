@@ -402,6 +402,46 @@ func (s *Server) handleRaw(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write(data)
 
 	case http.MethodPost:
+		if r.URL.Query().Get("action") == "checkout" {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+
+			pet, err := transport.LoadFromFile(s.filePath)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			if pet.Health == bitmon.HealthInTransit {
+				http.Error(w, "Bitmon already checked out", http.StatusConflict)
+				return
+			}
+
+			traveler := *pet
+			traveler.Health = bitmon.HealthNormal
+			traveler.Generation++
+
+			pet.Health = bitmon.HealthInTransit
+			pet.Generation++
+
+			if err := transport.SaveToFile(s.filePath, pet); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			data, err := traveler.Encode()
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(data)))
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(data)
+			return
+		}
+
 		payload, err := io.ReadAll(io.LimitReader(r.Body, 128))
 		if err != nil || len(payload) == 0 {
 			http.Error(w, "empty or unreadable body", http.StatusBadRequest)

@@ -39,7 +39,38 @@ object BitmonClient {
     }
 
     /**
-     * Sends an updated 64-byte Bitmon back to the node's portal.
+     * Checks out the creature from the PC room (locks PC to InTransit) and brings
+     * the active creature to this device.
+     */
+    suspend fun checkoutBitmon(ip: String, port: Int): Result<Bitmon> = withContext(Dispatchers.IO) {
+        try {
+            val url = URL("http://$ip:$port/api/raw?action=checkout")
+            val conn = url.openConnection() as HttpURLConnection
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
+            conn.requestMethod = "POST"
+
+            if (conn.responseCode == 409) {
+                return@withContext Result.failure(Exception("Bitmon já está ausente em outra sala!"))
+            }
+            if (conn.responseCode != 200) {
+                return@withContext Result.failure(Exception("HTTP checkout error: ${conn.responseCode}"))
+            }
+
+            val bytes = readBytesFully(conn.inputStream)
+            if (bytes.size != BitmonBinary.PACKET_SIZE) {
+                return@withContext Result.failure(Exception("Invalid packet size: expected 64, got ${bytes.size}"))
+            }
+
+            val bitmon = BitmonBinary.unpack(bytes)
+            Result.success(bitmon)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Sends an updated 64-byte Bitmon back to the node's portal (restoring HealthNormal on PC).
      */
     suspend fun sendBitmon(ip: String, port: Int, bitmon: Bitmon): Result<Unit> = withContext(Dispatchers.IO) {
         try {
