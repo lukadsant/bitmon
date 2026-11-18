@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Bitmon</string>
+    <string name="scan_lan">Escanear Rede Local (LAN)</string>
+    <string name="locate_bitmon">Onde está meu Bitmon?</string>
+    <string name="search_hint">Nome ou ID do Bitmon...</string>
+    <string name="no_nodes">Nenhum nó Bitmon detectado ainda.</string>
+    <string name="feed">🍖 Alimentar</string>
+    <string name="play">⚽ Brincar</string>
+    <string name="sync_pc">⬆️ Sincronizar com PC</string>
+</resources>

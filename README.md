@@ -188,6 +188,22 @@ Se você estiver na rua, em uma rede corporativa com isolamento de clientes ou n
    ```
    O PC valida o CRC32, restaura o status para normal e grava o arquivo com todo o progresso!
 
+#### 📡 Varredura de Rede Local (P2P LAN Discovery via UDP 9999)
+Em vez de digitar IPs manualmente, os dispositivos na mesma rede (Ethernet $\leftrightarrow$ Wi-Fi) descobrem uns aos outros e localizam criaturas automaticamente:
+```bash
+# Varre a rede e lista todos os computadores rodando o portal e seus monstros
+./bitmon scan-lan
+
+# Pergunta para todas as máquinas da rede: "Onde está o Bitmon Draco?"
+./bitmon locate Draco
+```
+
+#### 📱 Cliente Nativo Android (Zero Sandbox de Navegador)
+Disponível em [`clients/android/`](clients/android/):
+- **UDP Broadcast:** Utiliza `DatagramSocket` e `WifiManager.MulticastLock` na porta `9999` para descobrir PCs e dispositivos na rede local mesmo quando navegadores móveis bloqueiam sockets de rede.
+- **Leitor Binário Nativo:** Decodifica e codifica os 64 bytes com CRC32 IEEE 802.3 em Kotlin puro.
+- **Cuidados Offline:** Tela LCD retrô para alimentar, brincar e sincronizar de volta com o PC com 1 toque.
+
 #### 🖼️ Exportador de Imagem PNG em Alta Resolução
 Gera uma imagem `.png` em pixel art nítida (ex: 256x256 pixels com escala 16x):
 ```bash
