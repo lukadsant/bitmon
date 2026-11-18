@@ -629,7 +629,11 @@ func cmdPortal(args []string) {
 		}
 		return []string{pet.Name}
 	})
-	if err := beacon.Start(discovery.DefaultDiscoveryPort); err == nil {
+	beaconStarted := false
+	if err := beacon.Start(discovery.DefaultDiscoveryPort); err != nil {
+		fmt.Printf("\033[1;33m⚠️  Aviso: Não foi possível vincular beacon UDP na porta %d (%v). LAN Discovery desativado.\033[0m\n", discovery.DefaultDiscoveryPort, err)
+	} else {
+		beaconStarted = true
 		defer beacon.Stop()
 	}
 
@@ -639,7 +643,9 @@ func cmdPortal(args []string) {
 	fmt.Println("\033[1;36m===============================================================\033[0m")
 	fmt.Printf(" Monstro: \033[1;32m%s\033[0m (Nível %d | Geração #%d)\n", pet.Name, pet.Level, pet.Generation)
 	fmt.Printf(" Arquivo: %s\n", file)
-	fmt.Printf(" 📡 LAN Discovery UDP Beacon ativo na porta :%d\n", discovery.DefaultDiscoveryPort)
+	if beaconStarted {
+		fmt.Printf(" 📡 LAN Discovery UDP Beacon ativo na porta :%d\n", discovery.DefaultDiscoveryPort)
+	}
 	fmt.Println()
 	fmt.Println(" Acesse no navegador do seu celular (conectado ao mesmo Wi-Fi):")
 	fmt.Printf(" 🔗 URL: \033[1;34m%s\033[0m\n", portalURL)

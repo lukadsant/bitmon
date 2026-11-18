@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"sync"
 	"time"
@@ -399,14 +400,13 @@ func (s *Server) handleRaw(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write(data)
 
 	case http.MethodPost:
-		buf := make([]byte, 128)
-		n, err := r.Body.Read(buf)
-		if n == 0 && err != nil {
-			http.Error(w, "empty body", http.StatusBadRequest)
+		payload, err := io.ReadAll(io.LimitReader(r.Body, 128))
+		if err != nil || len(payload) == 0 {
+			http.Error(w, "empty or unreadable body", http.StatusBadRequest)
 			return
 		}
 
-		importedPet, err := bitmon.Decode(buf[:n])
+		importedPet, err := bitmon.Decode(payload)
 		if err != nil {
 			http.Error(w, fmt.Sprintf("invalid bitmon binary: %v", err), http.StatusBadRequest)
 			return

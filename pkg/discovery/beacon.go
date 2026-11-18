@@ -155,32 +155,12 @@ func (b *Beacon) handleWhoHas(remoteAddr *net.UDPAddr, target string) {
 	}
 }
 
-// ScanLAN broadcasts DISCOVER across local network interfaces and collects replies.
-func ScanLAN(broadcastPort int, timeout time.Duration) ([]DiscoveryMessage, error) {
-	laddr, err := net.ResolveUDPAddr("udp", ":0")
-	if err != nil {
-		return nil, err
-	}
-
-	conn, err := net.ListenUDP("udp", laddr)
-	if err != nil {
-		return nil, err
-	}
-	defer conn.Close()
-
-	req := DiscoveryMessage{Type: MsgDiscover}
-	reqData, err := json.Marshal(req)
-	if err != nil {
-		return nil, err
-	}
-
-	// Send broadcast to 255.255.255.255
+func broadcastDatagram(conn *net.UDPConn, data []byte, broadcastPort int) {
 	bcastAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("255.255.255.255:%d", broadcastPort))
 	if err == nil {
-		conn.WriteToUDP(reqData, bcastAddr)
+		conn.WriteToUDP(data, bcastAddr)
 	}
 
-	// Also send directed broadcast to specific interface broadcast addresses
 	ifaces, _ := net.Interfaces()
 	for _, iface := range ifaces {
 		if (iface.Flags&net.FlagUp) == 0 || (iface.Flags&net.FlagBroadcast) == 0 {
@@ -200,12 +180,34 @@ func ScanLAN(broadcastPort int, timeout time.Duration) ([]DiscoveryMessage, erro
 					)
 					dst, err := net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", bcastIP.String(), broadcastPort))
 					if err == nil {
-						conn.WriteToUDP(reqData, dst)
+						conn.WriteToUDP(data, dst)
 					}
 				}
 			}
 		}
 	}
+}
+
+// ScanLAN broadcasts DISCOVER across local network interfaces and collects replies.
+func ScanLAN(broadcastPort int, timeout time.Duration) ([]DiscoveryMessage, error) {
+	laddr, err := net.ResolveUDPAddr("udp", ":0")
+	if err != nil {
+		return nil, err
+	}
+
+	conn, err := net.ListenUDP("udp", laddr)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+
+	req := DiscoveryMessage{Type: MsgDiscover}
+	reqData, err := json.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	broadcastDatagram(conn, reqData, broadcastPort)
 
 	var results []DiscoveryMessage
 	seen := make(map[string]bool)
@@ -225,6 +227,10 @@ func ScanLAN(broadcastPort int, timeout time.Duration) ([]DiscoveryMessage, erro
 
 		var resp DiscoveryMessage
 		if err := json.Unmarshal(buf[:n], &resp); err != nil {
+			continue
+		}
+
+		if resp.Type != MsgAnnounce {
 			continue
 		}
 
@@ -262,10 +268,7 @@ func LocateBitmon(targetNameOrID string, broadcastPort int, timeout time.Duratio
 		return nil, err
 	}
 
-	bcastAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("255.255.255.255:%d", broadcastPort))
-	if err == nil {
-		conn.WriteToUDP(reqData, bcastAddr)
-	}
+	broadcastDatagram(conn, reqData, broadcastPort)
 
 	deadline := time.Now().Add(timeout)
 	buf := make([]byte, 2048)

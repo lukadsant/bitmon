@@ -19,6 +19,29 @@ class LanDiscoveryManager(private val context: Context) {
 
     private val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
 
+    private fun broadcastPacket(socket: DatagramSocket, data: ByteArray, port: Int) {
+        try {
+            val globalBcast = InetAddress.getByName("255.255.255.255")
+            socket.send(DatagramPacket(data, data.size, globalBcast, port))
+        } catch (_: Exception) {}
+
+        try {
+            val interfaces = java.net.NetworkInterface.getNetworkInterfaces()
+            while (interfaces.hasMoreElements()) {
+                val iface = interfaces.nextElement()
+                if (iface.isLoopback || !iface.isUp) continue
+                for (addr in iface.interfaceAddresses) {
+                    val bcast = addr.broadcast
+                    if (bcast != null) {
+                        try {
+                            socket.send(DatagramPacket(data, data.size, bcast, port))
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     /**
      * Scans the local network for Bitmon nodes broadcasting on port 9999.
      */
@@ -37,9 +60,7 @@ class LanDiscoveryManager(private val context: Context) {
             socket.soTimeout = 300 // Non-blocking poll interval
 
             val request = """{"type":"DISCOVER"}""".toByteArray(Charsets.UTF_8)
-            val broadcastAddr = InetAddress.getByName("255.255.255.255")
-            val packet = DatagramPacket(request, request.size, broadcastAddr, DISCOVERY_PORT)
-            socket.send(packet)
+            broadcastPacket(socket, request, DISCOVERY_PORT)
 
             val startTime = System.currentTimeMillis()
             val buf = ByteArray(2048)
@@ -53,7 +74,7 @@ class LanDiscoveryManager(private val context: Context) {
                     val ip = recvPacket.address.hostAddress ?: "unknown"
                     val node = DiscoveryParser.parse(json, ip)
 
-                    if (node != null) {
+                    if (node != null && node.type == "ANNOUNCE") {
                         val key = "${node.ip}:${node.httpPort}"
                         if (seenKeys.add(key)) {
                             withContext(Dispatchers.Main) {
@@ -92,9 +113,7 @@ class LanDiscoveryManager(private val context: Context) {
             socket.soTimeout = 400
 
             val request = """{"type":"WHO_HAS","target":"$targetNameOrId"}""".toByteArray(Charsets.UTF_8)
-            val broadcastAddr = InetAddress.getByName("255.255.255.255")
-            val packet = DatagramPacket(request, request.size, broadcastAddr, DISCOVERY_PORT)
-            socket.send(packet)
+            broadcastPacket(socket, request, DISCOVERY_PORT)
 
             val startTime = System.currentTimeMillis()
             val buf = ByteArray(2048)

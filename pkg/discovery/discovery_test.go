@@ -2,6 +2,7 @@ package discovery
 
 import (
 	"encoding/json"
+	"fmt"
 	"net"
 	"strings"
 	"testing"
@@ -146,3 +147,38 @@ func TestBeacon_LocateQuery(t *testing.T) {
 		}
 	}
 }
+
+func TestScanLAN_FiltersNonAnnounceDatagrams(t *testing.T) {
+	testPort := 19997
+
+	// Start a socket mimicking a rogue node sending a DISCOVER datagram on the same port
+	laddr, _ := net.ResolveUDPAddr("udp", fmt.Sprintf("0.0.0.0:%d", testPort))
+	serverConn, err := net.ListenUDP("udp", laddr)
+	if err != nil {
+		t.Fatalf("ListenUDP failed: %v", err)
+	}
+	defer serverConn.Close()
+
+	// In a goroutine, when receiving any packet, send back a DISCOVER request instead of ANNOUNCE
+	go func() {
+		buf := make([]byte, 1024)
+		n, remoteAddr, err := serverConn.ReadFromUDP(buf)
+		if err == nil && n > 0 {
+			rogueMsg := DiscoveryMessage{Type: MsgDiscover}
+			rogueBytes, _ := json.Marshal(rogueMsg)
+			serverConn.WriteToUDP(rogueBytes, remoteAddr)
+		}
+	}()
+
+	results, err := ScanLAN(testPort, 200*time.Millisecond)
+	if err != nil {
+		t.Fatalf("ScanLAN failed: %v", err)
+	}
+
+	for _, res := range results {
+		if res.Type != MsgAnnounce {
+			t.Errorf("ScanLAN must only return ANNOUNCE datagrams, got: %+v", res)
+		}
+	}
+}
+
