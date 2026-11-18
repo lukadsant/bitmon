@@ -401,6 +401,52 @@ func TestServerRawCheckoutAndCheckin(t *testing.T) {
 	}
 }
 
+func TestServerGetCheckoutAndRawFormat(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	// 1. Test GET /api/raw?action=checkout
+	reqGet := httptest.NewRequest(http.MethodGet, "/api/raw?action=checkout", nil)
+	wGet := httptest.NewRecorder()
+	srv.ServeHTTP(wGet, reqGet)
+
+	if wGet.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK from GET checkout, got %d: %s", wGet.Code, wGet.Body.String())
+	}
+	if len(wGet.Body.Bytes()) != bitmon.BinaryPacketSize {
+		t.Fatalf("expected 64 bytes, got %d", len(wGet.Body.Bytes()))
+	}
+
+	// 2. Test Checkin back
+	mon, _ := bitmon.Decode(wGet.Body.Bytes())
+	mon.Health = bitmon.HealthNormal
+	enc, _ := mon.Encode()
+	reqIn := httptest.NewRequest(http.MethodPost, "/api/raw", bytes.NewReader(enc))
+	wIn := httptest.NewRecorder()
+	srv.ServeHTTP(wIn, reqIn)
+	if wIn.Code != http.StatusOK {
+		t.Fatalf("checkin failed: %d", wIn.Code)
+	}
+
+	// 3. Test POST /api/checkout?format=raw
+	reqFormat := httptest.NewRequest(http.MethodPost, "/api/checkout?format=raw", nil)
+	wFormat := httptest.NewRecorder()
+	srv.ServeHTTP(wFormat, reqFormat)
+
+	if wFormat.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK from format=raw checkout, got %d: %s", wFormat.Code, wFormat.Body.String())
+	}
+	if len(wFormat.Body.Bytes()) != bitmon.BinaryPacketSize {
+		t.Fatalf("expected 64 bytes, got %d", len(wFormat.Body.Bytes()))
+	}
+}
+
+
 
 
 

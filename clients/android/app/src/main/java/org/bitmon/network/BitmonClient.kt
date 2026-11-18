@@ -23,7 +23,9 @@ object BitmonClient {
             conn.requestMethod = "GET"
 
             if (conn.responseCode != 200) {
-                return@withContext Result.failure(Exception("HTTP error: ${conn.responseCode}"))
+                val errBody = readErrorSafely(conn)
+                val msg = if (errBody.isNotEmpty()) "HTTP error ${conn.responseCode}: $errBody" else "HTTP error: ${conn.responseCode}"
+                return@withContext Result.failure(Exception(msg))
             }
 
             val bytes = readBytesFully(conn.inputStream)
@@ -49,12 +51,15 @@ object BitmonClient {
             conn.connectTimeout = 3000
             conn.readTimeout = 3000
             conn.requestMethod = "POST"
+            conn.setFixedLengthStreamingMode(0)
 
             if (conn.responseCode == 409) {
                 return@withContext Result.failure(Exception("Bitmon já está ausente em outra sala!"))
             }
             if (conn.responseCode != 200) {
-                return@withContext Result.failure(Exception("HTTP checkout error: ${conn.responseCode}"))
+                val errBody = readErrorSafely(conn)
+                val msg = if (errBody.isNotEmpty()) "HTTP checkout error ${conn.responseCode}: $errBody" else "HTTP checkout error: ${conn.responseCode}"
+                return@withContext Result.failure(Exception(msg))
             }
 
             val bytes = readBytesFully(conn.inputStream)
@@ -91,10 +96,20 @@ object BitmonClient {
             if (conn.responseCode == 200) {
                 Result.success(Unit)
             } else {
-                Result.failure(Exception("HTTP checkin failed: ${conn.responseCode}"))
+                val errBody = readErrorSafely(conn)
+                val msg = if (errBody.isNotEmpty()) "HTTP checkin failed (${conn.responseCode}): $errBody" else "HTTP checkin failed: ${conn.responseCode}"
+                Result.failure(Exception(msg))
             }
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private fun readErrorSafely(conn: HttpURLConnection): String {
+        return try {
+            conn.errorStream?.bufferedReader()?.use { it.readText() }?.trim() ?: ""
+        } catch (_: Exception) {
+            ""
         }
     }
 
