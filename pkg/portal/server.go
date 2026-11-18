@@ -228,7 +228,7 @@ func (s *Server) handleAction(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if pet.Health == bitmon.HealthInTransit {
-		http.Error(w, "Bitmon is currently in transit on phone", http.StatusConflict)
+		http.Error(w, "O Bitmon está ausente em outra sala (Celular). Devolva-o para interagir.", http.StatusConflict)
 		return
 	}
 
@@ -848,6 +848,13 @@ function updateUI() {
     badge.style.color = "#ecfdf5";
     tBtn.className = "btn btn-transfer btn-return";
     tBtn.innerText = "🏠 Devolver ao PC";
+  } else if (currentPet && (currentPet.health === 3 || currentPet.health_status === "Em Viagem")) {
+    badge.innerText = "📦 AUSENTE EM OUTRA SALA (No Celular)";
+    badge.style.background = "#78350f";
+    badge.style.color = "#fef3c7";
+    tBtn.className = "btn btn-transfer btn-carrier";
+    tBtn.innerText = "⚠️ Em Viagem no Celular";
+    document.getElementById("statusMsg").innerText = "O monstro está ausente em outra sala. Devolva-o para poder interagir no PC.";
   } else {
     badge.innerText = "💻 CONECTADO AO PC";
     badge.style.background = "#142314";

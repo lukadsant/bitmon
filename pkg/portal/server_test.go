@@ -296,4 +296,38 @@ func TestServerDownloadAPK(t *testing.T) {
 	}
 }
 
+func TestActionBlockedWhenInTransit(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	// 1. Checkout (Embarcar / Mover para outra sala)
+	reqCheckout := httptest.NewRequest(http.MethodPost, "/api/checkout", nil)
+	wCheckout := httptest.NewRecorder()
+	srv.ServeHTTP(wCheckout, reqCheckout)
+
+	if wCheckout.Code != http.StatusOK {
+		t.Fatalf("checkout failed: %d", wCheckout.Code)
+	}
+
+	// 2. Tentar alimentar no PC enquanto está em outra sala
+	actionReq := ActionRequest{Action: "feed"}
+	body, _ := json.Marshal(actionReq)
+	reqAction := httptest.NewRequest(http.MethodPost, "/api/action", bytes.NewReader(body))
+	wAction := httptest.NewRecorder()
+	srv.ServeHTTP(wAction, reqAction)
+
+	if wAction.Code != http.StatusConflict {
+		t.Fatalf("expected 409 Conflict when in transit, got %d: %s", wAction.Code, wAction.Body.String())
+	}
+	if !strings.Contains(wAction.Body.String(), "ausente") {
+		t.Errorf("expected error message to mention ausente, got: %s", wAction.Body.String())
+	}
+}
+
+
 
