@@ -1,0 +1,81 @@
+package org.bitmon.network
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.bitmon.core.Bitmon
+import org.bitmon.core.BitmonBinary
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+object BitmonClient {
+
+    /**
+     * Downloads the 64-byte binary creature from the given node's portal REST API.
+     */
+    suspend fun fetchBitmon(ip: String, port: Int): Result<Bitmon> = withContext(Dispatchers.IO) {
+        try {
+            val url = URL("http://$ip:$port/api/raw")
+            val conn = url.openConnection() as HttpURLConnection
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
+            conn.requestMethod = "GET"
+
+            if (conn.responseCode != 200) {
+                return@withContext Result.failure(Exception("HTTP error: ${conn.responseCode}"))
+            }
+
+            val bytes = readBytesFully(conn.inputStream)
+            if (bytes.size != BitmonBinary.PACKET_SIZE) {
+                return@withContext Result.failure(Exception("Invalid packet size: expected 64, got ${bytes.size}"))
+            }
+
+            val bitmon = BitmonBinary.unpack(bytes)
+            Result.success(bitmon)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Sends an updated 64-byte Bitmon back to the node's portal.
+     */
+    suspend fun sendBitmon(ip: String, port: Int, bitmon: Bitmon): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val url = URL("http://$ip:$port/api/raw")
+            val conn = url.openConnection() as HttpURLConnection
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
+            conn.requestMethod = "POST"
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/octet-stream")
+
+            val payload = BitmonBinary.pack(bitmon)
+            conn.outputStream.use { os ->
+                os.write(payload)
+                os.flush()
+            }
+
+            if (conn.responseCode == 200) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("HTTP checkin failed: ${conn.responseCode}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun readBytesFully(inputStream: InputStream): ByteArray {
+        val baos = ByteArrayOutputStream()
+        val buffer = ByteArray(128)
+        var read: Int
+        inputStream.use { input ->
+            while (input.read(buffer).also { read = it } != -1) {
+                baos.write(buffer, 0, read)
+            }
+        }
+        return baos.toByteArray()
+    }
+}
