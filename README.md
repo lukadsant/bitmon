@@ -272,6 +272,7 @@ O Bitmon foi projetado como um estudo aprofundado de redes de computadores, impl
 Consulte os guias técnicos de revisão:
 👉 **[Guia Completo: O Modelo OSI no Bitmon Protocol](docs/NETWORKING_OSI.md)**
 👉 **[Guia Prático: Os 6 Pilares dos Protocolos de Comunicação](docs/NETWORK_PROTOCOL_PILLARS.md)**
+👉 **[Comparativo Teórico: Modelo TCP/IP vs. Modelo OSI no Bitmon](docs/TCPIP_VS_OSI_MODELS.md)**
 
 ---
 
