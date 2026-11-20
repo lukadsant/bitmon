@@ -267,6 +267,12 @@ Quer entender como importar criaturas de outros jogos para o Bitmon e devolvê-l
 Consulte o guia completo:
 👉 **[Guia de Conversores Bidirecionais & Interoperabilidade](docs/CONVERTERS.md)**
 
+### 🌐 Redes e o Modelo OSI na Prática
+O Bitmon foi projetado como um estudo aprofundado de redes de computadores, implementando desde pacotes binários brutos até descoberta P2P via UDP e sessões atômicas.
+Quer ver como o protocolo se mapeia detalhadamente pelas **7 Camadas do Modelo OSI**?
+Consulte o guia técnico:
+👉 **[Guia Completo: O Modelo OSI no Bitmon Protocol](docs/NETWORKING_OSI.md)**
+
 ---
 
 ## 📄 Licença
