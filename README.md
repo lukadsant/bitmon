@@ -270,9 +270,10 @@ Consulte o guia completo:
 ### 🌐 Redes, Modelo OSI e Pilares de Protocolos na Prática
 O Bitmon foi projetado como um estudo aprofundado de redes de computadores, implementando desde pacotes binários brutos até descoberta P2P via UDP e sessões atômicas.
 Consulte os guias técnicos de revisão:
-👉 **[Guia Completo: O Modelo OSI no Bitmon Protocol](docs/NETWORKING_OSI.md)**
-👉 **[Guia Prático: Os 6 Pilares dos Protocolos de Comunicação](docs/NETWORK_PROTOCOL_PILLARS.md)**
-👉 **[Comparativo Teórico: Modelo TCP/IP vs. Modelo OSI no Bitmon](docs/TCPIP_VS_OSI_MODELS.md)**
+👉 **[Módulos 1 a 4: Fundamentos de Redes no Bitmon](docs/fundamentosredes.md)**
+👉 **[Módulo 5A: Guia Completo do Modelo OSI no Bitmon Protocol](docs/NETWORKING_OSI.md)**
+👉 **[Módulo 5B: Os 6 Pilares dos Protocolos de Comunicação](docs/NETWORK_PROTOCOL_PILLARS.md)**
+👉 **[Módulo 5C: Comparativo Modelo TCP/IP vs. Modelo OSI](docs/TCPIP_VS_OSI_MODELS.md)**
 
 ---
 
