@@ -115,6 +115,64 @@
                 android:enabled="false" />
         </LinearLayout>
 
+        <!-- Cloud Relay Trade (4G / Internet via 6-digit Code) -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="☁️ TROCA NA NUVEM / 4G (CÓDIGO DE 6 DÍGITOS)"
+            android:textColor="@color/accent_cyan"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <EditText
+            android:id="@+id/editRelayServer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Servidor Relay (ex: 192.168.1.3:8082)"
+            android:text="http://192.168.1.3:8082"
+            android:textColor="@color/text_white"
+            android:textColorHint="@color/text_dim"
+            android:padding="10dp"
+            android:textSize="13sp"
+            android:background="@color/card_bg"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <EditText
+                android:id="@+id/editTradeCode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Código (ex: 834-291)"
+                android:textColor="@color/text_white"
+                android:textColorHint="@color/text_dim"
+                android:padding="10dp"
+                android:textSize="14sp"
+                android:background="@color/card_bg"
+                android:layout_marginEnd="8dp" />
+
+            <Button
+                android:id="@+id/btnClaimRelay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📥 Resgatar" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnDepositRelay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📤 Enviar Bitmon p/ Nuvem (Gerar Código)"
+            android:layout_marginBottom="20dp"
+            android:enabled="false" />
+
         <!-- LAN Radar Section -->
         <TextView
             android:layout_width="match_parent"

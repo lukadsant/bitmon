@@ -31,6 +31,10 @@ class MainActivity : Activity() {
     private lateinit var btnPlay: Button
     private lateinit var btnCheckout: Button
     private lateinit var btnCheckin: Button
+    private lateinit var editRelayServer: EditText
+    private lateinit var editTradeCode: EditText
+    private lateinit var btnClaimRelay: Button
+    private lateinit var btnDepositRelay: Button
 
     private var activeBitmon: Bitmon? = null
     private var lastHostIp: String? = null
@@ -51,6 +55,10 @@ class MainActivity : Activity() {
         btnPlay = findViewById(R.id.btnPlay)
         btnCheckout = findViewById(R.id.btnCheckout)
         btnCheckin = findViewById(R.id.btnCheckin)
+        editRelayServer = findViewById(R.id.editRelayServer)
+        editTradeCode = findViewById(R.id.editTradeCode)
+        btnClaimRelay = findViewById(R.id.btnClaimRelay)
+        btnDepositRelay = findViewById(R.id.btnDepositRelay)
 
         val btnScanLan = findViewById<Button>(R.id.btnScanLan)
         val btnLocate = findViewById<Button>(R.id.btnLocate)
@@ -87,6 +95,14 @@ class MainActivity : Activity() {
             returnToPc()
         }
 
+        btnDepositRelay.setOnClickListener {
+            depositActiveBitmonToRelay()
+        }
+
+        btnClaimRelay.setOnClickListener {
+            claimBitmonFromRelay()
+        }
+
         // Auto-scan on launch
         performLanScan()
     }
@@ -100,6 +116,7 @@ class MainActivity : Activity() {
             btnPlay.isEnabled = true
             btnCheckout.isEnabled = false
             btnCheckin.isEnabled = (lastHostIp != null)
+            btnDepositRelay.isEnabled = true
         } else {
             showEmptyRoomDisplay()
         }
@@ -113,6 +130,7 @@ class MainActivity : Activity() {
         btnPlay.isEnabled = false
         btnCheckout.isEnabled = (lastHostIp != null)
         btnCheckin.isEnabled = false
+        btnDepositRelay.isEnabled = false
     }
 
     private fun handleSearchOrDirectIp(input: String) {
@@ -322,5 +340,74 @@ class MainActivity : Activity() {
         petNameText.text = "👾 ${mon.name} (Nível ${mon.level})"
         petStatsText.text = "Fome: ${mon.hunger}% | Energia: ${mon.energy}% | Felicidade: ${mon.happiness}% | XP: ${mon.xp}"
         petStatusText.text = "Status: 🎒 Na Sala Celular (Offline) - Gen #${mon.generation}"
+        btnDepositRelay.isEnabled = true
+    }
+
+    private fun depositActiveBitmonToRelay() {
+        val mon = activeBitmon
+        if (mon == null) {
+            Toast.makeText(this, "Nenhum Bitmon na sala celular para depositar", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val relayUrl = editRelayServer.text.toString().trim().ifEmpty { "http://192.168.1.3:8082" }
+        txtResults.text = "☁️ Enviando ${mon.name} para o servidor Relay ($relayUrl)..."
+
+        scope.launch {
+            val res = BitmonClient.depositToRelay(relayUrl, mon, ttlMin = 10)
+            res.onSuccess { drop ->
+                BitmonStorage.clearCarrier(filesDir)
+                val depositedName = mon.name
+                activeBitmon = null
+                showEmptyRoomDisplay()
+
+                editTradeCode.setText(drop.code)
+
+                txtResults.text = "🚀 BITMON DEPOSITADO NA NUVEM COM SUCESSO!\n\n" +
+                        "• Criatura: $depositedName (Nível ${drop.level})\n" +
+                        "• 🔑 CÓDIGO DE RESGATE: ${drop.code}\n" +
+                        "• 🛡️ CancelKey: ${drop.cancelKey}\n" +
+                        "• ⏳ Validade: ${drop.expiresInSec / 60} minutos\n\n" +
+                        "Passe este código para quem for resgatar (mesmo no 4G ou em outra cidade)!"
+                Toast.makeText(this@MainActivity, "🔑 Código: ${drop.code}", Toast.LENGTH_LONG).show()
+            }.onFailure { err ->
+                txtResults.text = "❌ Falha no depósito na nuvem: ${err.message}\nO Bitmon permanece seguro no celular."
+                Toast.makeText(this@MainActivity, "Erro no Relay: ${err.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun claimBitmonFromRelay() {
+        val code = editTradeCode.text.toString().trim()
+        if (code.isEmpty()) {
+            Toast.makeText(this, "Digite o código de 6 dígitos para resgatar", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val relayUrl = editRelayServer.text.toString().trim().ifEmpty { "http://192.168.1.3:8082" }
+        txtResults.text = "☁️ Resgatando Bitmon da nuvem com código '$code' ($relayUrl)..."
+
+        scope.launch {
+            val res = BitmonClient.claimFromRelay(relayUrl, code)
+            res.onSuccess { mon ->
+                activeBitmon = mon
+                BitmonStorage.saveCarrier(filesDir, mon)
+                updatePetDisplay()
+                btnFeed.isEnabled = true
+                btnPlay.isEnabled = true
+                btnCheckout.isEnabled = false
+                btnCheckin.isEnabled = (lastHostIp != null)
+                btnDepositRelay.isEnabled = true
+
+                txtResults.text = "🎉 RESGATADO COM SUCESSO!\n\n" +
+                        "• Criatura: ${mon.name} (Nível ${mon.level})\n" +
+                        "• Integridade: CRC32 verificado (64 bytes legítimos)\n" +
+                        "• Salvo na sala do celular e pronto para brincar/alimentar (100% offline)!"
+                Toast.makeText(this@MainActivity, "🎉 ${mon.name} resgatado da nuvem!", Toast.LENGTH_LONG).show()
+            }.onFailure { err ->
+                txtResults.text = "❌ Erro ao resgatar da nuvem:\n${err.message}\n\nVerifique se o código foi digitado corretamente ou se expirou."
+                Toast.makeText(this@MainActivity, "Falha: ${err.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }
