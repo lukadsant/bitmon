@@ -8,9 +8,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:paddingTop="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
         android:paddingBottom="90dp">
 
         <LinearLayout
@@ -18,13 +18,13 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- 1. Top Header (Hello, Cara style from design) -->
+            <!-- 1. Top Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingBottom="14dp">
+                android:paddingBottom="12dp">
 
                 <!-- Avatar Circle -->
                 <TextView
@@ -61,6 +61,7 @@
 
                 <!-- Status Pill -->
                 <TextView
+                    android:id="@+id/headerStatusPill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_input_field"
@@ -74,7 +75,7 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- 2. Horizontal Category Badges (Discounts, Dogs, Cats, etc.) -->
+            <!-- 2. Interactive Liquid Flasks / Vials (Fome, Energia, Feliz, XP) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -82,202 +83,260 @@
                 android:gravity="center"
                 android:paddingBottom="16dp">
 
-                <!-- Cat 1: Radar -->
+                <!-- Flask 1: Fome (Saciado) -->
                 <LinearLayout
-                    android:id="@+id/pillScan"
+                    android:id="@+id/flaskHunger"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical"
-                    android:gravity="center">
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <RelativeLayout
+                        android:layout_width="48dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_liquid_flask_frame"
+                        android:clipChildren="true">
+
+                        <!-- Liquid Fill (Aligns to bottom) -->
+                        <View
+                            android:id="@+id/flaskHungerFill"
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:layout_alignParentBottom="true"
+                            android:background="@drawable/bg_liquid_orange" />
+
+                        <!-- Center Icon Overlay -->
+                        <TextView
+                            android:id="@+id/flaskHungerIcon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="🍖"
+                            android:textSize="20sp" />
+                    </RelativeLayout>
 
                     <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_category_pill"
-                        android:text="📡"
-                        android:textSize="22sp"
-                        android:gravity="center" />
-
-                    <TextView
+                        android:id="@+id/flaskHungerLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Radar"
+                        android:text="Fome"
                         android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Cat 2: Nuvem -->
-                <LinearLayout
-                    android:id="@+id/pillCloud"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_category_pill"
-                        android:text="☁️"
-                        android:textSize="22sp"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Nuvem"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Cat 3: Pet -->
-                <LinearLayout
-                    android:id="@+id/pillPet"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_category_pill"
-                        android:text="🐾"
-                        android:textSize="22sp"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cuidados"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Cat 4: PC Room -->
-                <LinearLayout
-                    android:id="@+id/pillPc"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_category_pill"
-                        android:text="🚪"
-                        android:textSize="22sp"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="PC Room"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Cat 5: Status -->
-                <LinearLayout
-                    android:id="@+id/pillStatus"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_category_pill"
-                        android:text="✨"
-                        android:textSize="22sp"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Status"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 3. Section: Special Offers -> Meu Companheiro Ativo -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Meu Companheiro"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:paddingBottom="10dp" />
-
-            <!-- Hero Card (Sky Blue Pastel Banner) -->
-            <LinearLayout
-                android:id="@+id/heroCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_hero_card"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="20dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/petNameText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="[Sala Vazia]"
-                        android:textColor="@color/hero_banner_text"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/petStatsText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Fome: -- | Energia: -- | Feliz: --"
-                        android:textColor="@color/hero_banner_sub"
-                        android:textSize="13sp"
-                        android:paddingTop="4dp" />
-
-                    <TextView
-                        android:id="@+id/petStatusText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Aguardando Bitmon..."
-                        android:textColor="@color/hero_banner_text"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:paddingTop="6dp" />
+                        android:paddingTop="4dp" />
                 </LinearLayout>
 
-                <!-- Creature Avatar Bubble -->
+                <!-- Flask 2: Energia -->
+                <LinearLayout
+                    android:id="@+id/flaskEnergy"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <RelativeLayout
+                        android:layout_width="48dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_liquid_flask_frame"
+                        android:clipChildren="true">
+
+                        <View
+                            android:id="@+id/flaskEnergyFill"
+                            android:layout_width="match_parent"
+                            android:layout_height="55dp"
+                            android:layout_alignParentBottom="true"
+                            android:background="@drawable/bg_liquid_mint" />
+
+                        <TextView
+                            android:id="@+id/flaskEnergyIcon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="⚡"
+                            android:textSize="20sp" />
+                    </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/flaskEnergyLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Energia"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:paddingTop="4dp" />
+                </LinearLayout>
+
+                <!-- Flask 3: Felicidade -->
+                <LinearLayout
+                    android:id="@+id/flaskHappy"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <RelativeLayout
+                        android:layout_width="48dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_liquid_flask_frame"
+                        android:clipChildren="true">
+
+                        <View
+                            android:id="@+id/flaskHappyFill"
+                            android:layout_width="match_parent"
+                            android:layout_height="50dp"
+                            android:layout_alignParentBottom="true"
+                            android:background="@drawable/bg_liquid_pink" />
+
+                        <TextView
+                            android:id="@+id/flaskHappyIcon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="💖"
+                            android:textSize="20sp" />
+                    </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/flaskHappyLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Feliz"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:paddingTop="4dp" />
+                </LinearLayout>
+
+                <!-- Flask 4: Experiência / Nível -->
+                <LinearLayout
+                    android:id="@+id/flaskXp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <RelativeLayout
+                        android:layout_width="48dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_liquid_flask_frame"
+                        android:clipChildren="true">
+
+                        <View
+                            android:id="@+id/flaskXpFill"
+                            android:layout_width="match_parent"
+                            android:layout_height="35dp"
+                            android:layout_alignParentBottom="true"
+                            android:background="@drawable/bg_liquid_purple" />
+
+                        <TextView
+                            android:id="@+id/flaskXpIcon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="⭐"
+                            android:textSize="20sp" />
+                    </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/flaskXpLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="XP"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:paddingTop="4dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. Pet Name & Level ABOVE Habitat Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="bottom"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:id="@+id/petNameText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="[Sala Vazia]"
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/petLevelText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" • Nível --"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:paddingStart="4dp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/petHabitatStatusBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_input_field"
+                    android:text="Habitat Livre"
+                    android:textColor="@color/hero_banner_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp" />
+            </LinearLayout>
+
+            <!-- 4. Hero Card: Habitat Playground (Expanded ~220dp, Clean, No Text Inside) -->
+            <FrameLayout
+                android:id="@+id/heroCard"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:background="@drawable/bg_habitat_card"
+                android:clipChildren="true"
+                android:layout_marginBottom="8dp">
+
+                <!-- Decorative Habitat Floor Accent -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_gravity="bottom"
+                    android:background="#15FFFFFF" />
+
+                <!-- Free Roaming Bitmon Avatar -->
                 <TextView
                     android:id="@+id/petAvatarEmoji"
-                    android:layout_width="68dp"
-                    android:layout_height="68dp"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
                     android:background="@drawable/bg_nav_active"
-                    android:text="🐶"
-                    android:textSize="36sp"
-                    android:gravity="center" />
-            </LinearLayout>
+                    android:text="👾"
+                    android:textSize="40sp"
+                    android:gravity="center"
+                    android:elevation="4dp" />
+            </FrameLayout>
 
             <!-- Carousel Pagination Dots -->
             <LinearLayout
@@ -285,8 +344,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center"
-                android:paddingTop="8dp"
-                android:paddingBottom="16dp">
+                android:paddingTop="4dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -296,263 +355,257 @@
                     android:textSize="10sp" />
             </LinearLayout>
 
-            <!-- 4. Section: Services -> Serviços & Conexões -->
+            <!-- 5. Section: Services -> Serviços & Conexões (Grid de 3 Colunas) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Serviços &amp; Conexões"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold"
-                android:paddingBottom="12dp" />
+                android:paddingBottom="10dp" />
 
-            <!-- Row 1 of Pastel Cards (Feed & Play) -->
+            <!-- Row 1 (3 Cards: Alimentar, Brincar, Troca 4G) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="8dp">
 
                 <!-- Card 1: Alimentar (Pastel Blue) -->
                 <LinearLayout
                     android:id="@+id/btnFeed"
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="96dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_blue"
                     android:orientation="vertical"
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginEnd="6dp"
-                    android:padding="12dp">
+                    android:layout_marginEnd="4dp"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="🍖"
-                        android:textSize="26sp" />
+                        android:textSize="24sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Alimentar"
                         android:textColor="@color/card_text_blue"
-                        android:textSize="14sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
-                        android:paddingTop="4dp" />
+                        android:paddingTop="2dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-20% Fome"
                         android:textColor="@color/card_text_blue"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
                 <!-- Card 2: Brincar (Pastel Aqua) -->
                 <LinearLayout
                     android:id="@+id/btnPlay"
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="96dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_aqua"
                     android:orientation="vertical"
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginStart="6dp"
-                    android:padding="12dp">
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="⚽"
-                        android:textSize="26sp" />
+                        android:textSize="24sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Brincar"
                         android:textColor="@color/card_text_aqua"
-                        android:textSize="14sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
-                        android:paddingTop="4dp" />
+                        android:paddingTop="2dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="+25 XP / Feliz"
+                        android:text="+25 XP"
                         android:textColor="@color/card_text_aqua"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Row 2 of Pastel Cards (Radar LAN & Troca Nuvem) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="12dp">
-
-                <!-- Card 3: Radar LAN (Pastel Green) -->
-                <LinearLayout
-                    android:id="@+id/btnScanLan"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_green"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginEnd="6dp"
-                    android:padding="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📡"
-                        android:textSize="26sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Radar LAN"
-                        android:textColor="@color/card_text_green"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:paddingTop="4dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Buscar PCs (UDP)"
-                        android:textColor="@color/card_text_green"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- Card 4: Troca Nuvem 4G (Pastel Pink) -->
+                <!-- Card 3: Troca Nuvem 4G (Pastel Pink) -->
                 <LinearLayout
                     android:id="@+id/btnCloudRelayCard"
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="96dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_pink"
                     android:orientation="vertical"
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginStart="6dp"
-                    android:padding="12dp">
+                    android:layout_marginStart="4dp"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="☁️"
-                        android:textSize="26sp" />
+                        android:textSize="24sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Troca 4G"
                         android:textColor="@color/card_text_pink"
-                        android:textSize="14sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
-                        android:paddingTop="4dp" />
+                        android:paddingTop="2dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Código 6 dígitos"
+                        android:text="Nuvem"
                         android:textColor="@color/card_text_pink"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Row 3 of Pastel Cards (Transporte PC & Conexão Direta) -->
+            <!-- Row 2 (3 Cards: Trazer PC, Devolver PC, Radar LAN) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:layout_marginBottom="16dp">
 
-                <!-- Card 5: Checkout (Pastel Mint) -->
+                <!-- Card 4: Trazer do PC (Pastel Mint) -->
                 <LinearLayout
                     android:id="@+id/btnCheckout"
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="96dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_mint"
                     android:orientation="vertical"
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginEnd="6dp"
-                    android:padding="12dp">
+                    android:layout_marginEnd="4dp"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="🚀"
-                        android:textSize="26sp" />
+                        android:textSize="24sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Trazer do PC"
+                        android:text="Trazer PC"
                         android:textColor="@color/card_text_mint"
-                        android:textSize="14sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
-                        android:paddingTop="4dp" />
+                        android:paddingTop="2dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Checkout p/ Celular"
+                        android:text="Checkout"
                         android:textColor="@color/card_text_mint"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- Card 6: Checkin Devolver (Pastel Purple) -->
+                <!-- Card 5: Devolver ao PC (Pastel Purple) -->
                 <LinearLayout
                     android:id="@+id/btnCheckin"
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="96dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card_purple"
                     android:orientation="vertical"
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginStart="6dp"
-                    android:padding="12dp">
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="🏠"
-                        android:textSize="26sp" />
+                        android:textSize="24sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Devolver ao PC"
+                        android:text="Devolver"
                         android:textColor="@color/card_text_purple"
-                        android:textSize="14sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
-                        android:paddingTop="4dp" />
+                        android:paddingTop="2dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Checkin de volta"
+                        android:text="Checkin"
                         android:textColor="@color/card_text_purple"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <!-- Card 6: Radar LAN (Pastel Green) -->
+                <LinearLayout
+                    android:id="@+id/btnScanLan"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_green"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_marginStart="4dp"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📡"
+                        android:textSize="24sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Radar LAN"
+                        android:textColor="@color/card_text_green"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:paddingTop="2dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Buscar UDP"
+                        android:textColor="@color/card_text_green"
+                        android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 5. Interactive Console Card (Inputs & Results) -->
+            <!-- 6. Interactive Console Card (Inputs & Results) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -669,7 +722,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 6. Bottom Floating Pill Navigation (Directly from mohbiledesign.jpg) -->
+    <!-- 7. Bottom Floating Pill Navigation -->
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="220dp"
@@ -682,7 +735,6 @@
         android:gravity="center"
         android:elevation="8dp">
 
-        <!-- Nav Item 1: Home (Active with Circular Purple indicator) -->
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -701,7 +753,6 @@
                 android:gravity="center" />
         </FrameLayout>
 
-        <!-- Nav Item 2: Radar / Exchange -->
         <TextView
             android:id="@+id/navRadar"
             android:layout_width="44dp"
@@ -711,7 +762,6 @@
             android:gravity="center"
             android:layout_marginEnd="16dp" />
 
-        <!-- Nav Item 3: Profile / Trainer -->
         <TextView
             android:id="@+id/navProfile"
             android:layout_width="44dp"

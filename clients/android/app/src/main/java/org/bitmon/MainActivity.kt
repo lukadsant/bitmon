@@ -1,8 +1,11 @@
 package org.bitmon
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.app.Activity
 import android.os.Bundle
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -24,9 +27,19 @@ class MainActivity : Activity() {
     private lateinit var discoveryManager: LanDiscoveryManager
 
     private lateinit var petNameText: TextView
-    private lateinit var petStatsText: TextView
-    private lateinit var petStatusText: TextView
+    private lateinit var petLevelText: TextView
+    private lateinit var petHabitatStatusBadge: TextView
     private lateinit var petAvatarEmoji: TextView
+
+    private lateinit var flaskHunger: View
+    private lateinit var flaskHungerFill: View
+    private lateinit var flaskEnergy: View
+    private lateinit var flaskEnergyFill: View
+    private lateinit var flaskHappy: View
+    private lateinit var flaskHappyFill: View
+    private lateinit var flaskXp: View
+    private lateinit var flaskXpFill: View
+
     private lateinit var txtResults: TextView
     private lateinit var editSearchTarget: EditText
     private lateinit var btnFeed: View
@@ -43,6 +56,7 @@ class MainActivity : Activity() {
     private var activeBitmon: Bitmon? = null
     private var lastHostIp: String? = null
     private var lastHostPort: Int = 8081
+    private var roamAnimatorSet: AnimatorSet? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,9 +65,19 @@ class MainActivity : Activity() {
         discoveryManager = LanDiscoveryManager(this)
 
         petNameText = findViewById(R.id.petNameText)
-        petStatsText = findViewById(R.id.petStatsText)
-        petStatusText = findViewById(R.id.petStatusText)
+        petLevelText = findViewById(R.id.petLevelText)
+        petHabitatStatusBadge = findViewById(R.id.petHabitatStatusBadge)
         petAvatarEmoji = findViewById(R.id.petAvatarEmoji)
+
+        flaskHunger = findViewById(R.id.flaskHunger)
+        flaskHungerFill = findViewById(R.id.flaskHungerFill)
+        flaskEnergy = findViewById(R.id.flaskEnergy)
+        flaskEnergyFill = findViewById(R.id.flaskEnergyFill)
+        flaskHappy = findViewById(R.id.flaskHappy)
+        flaskHappyFill = findViewById(R.id.flaskHappyFill)
+        flaskXp = findViewById(R.id.flaskXp)
+        flaskXpFill = findViewById(R.id.flaskXpFill)
+
         txtResults = findViewById(R.id.txtResults)
         editSearchTarget = findViewById(R.id.editSearchTarget)
         btnFeed = findViewById(R.id.btnFeed)
@@ -68,17 +92,34 @@ class MainActivity : Activity() {
         btnDepositRelay = findViewById(R.id.btnDepositRelay)
 
         val btnLocate = findViewById<Button>(R.id.btnLocate)
-        val pillScan = findViewById<View>(R.id.pillScan)
-        val pillCloud = findViewById<View>(R.id.pillCloud)
-        val pillPet = findViewById<View>(R.id.pillPet)
-        val pillPc = findViewById<View>(R.id.pillPc)
-        val pillStatus = findViewById<View>(R.id.pillStatus)
 
-        // 1. Inicializa o estado da sala celular a partir do armazenamento local
+        // Inicializa o estado da sala celular a partir do armazenamento local
         initLocalRoomState()
 
-        btnScanLan.setOnClickListener {
-            performLanScan()
+        // Cliques nos Frascos de Líquido Superiores
+        flaskHunger.setOnClickListener {
+            feedActiveBitmon()
+        }
+        flaskEnergy.setOnClickListener {
+            restActiveBitmon()
+        }
+        flaskHappy.setOnClickListener {
+            playActiveBitmon()
+        }
+        flaskXp.setOnClickListener {
+            val mon = activeBitmon
+            if (mon != null) {
+                Toast.makeText(this, "⭐ XP: ${mon.xp} | Nível: ${mon.level}", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Cliques nos Cards de Ações (Grid 3 colunas)
+        btnFeed.setOnClickListener {
+            feedActiveBitmon()
+        }
+
+        btnPlay.setOnClickListener {
+            playActiveBitmon()
         }
 
         btnCloudRelayCard.setOnClickListener {
@@ -86,12 +127,16 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Digite o código 4G ou clique em Depositar!", Toast.LENGTH_SHORT).show()
         }
 
-        pillScan.setOnClickListener { performLanScan() }
-        pillCloud.setOnClickListener { editTradeCode.requestFocus() }
-        pillPet.setOnClickListener { feedActiveBitmon() }
-        pillPc.setOnClickListener { relocateToPhone() }
-        pillStatus.setOnClickListener {
-            Toast.makeText(this, "Bitmon Mobile Carrier • Design Pastel Ativo", Toast.LENGTH_SHORT).show()
+        btnCheckout.setOnClickListener {
+            relocateToPhone()
+        }
+
+        btnCheckin.setOnClickListener {
+            returnToPc()
+        }
+
+        btnScanLan.setOnClickListener {
+            performLanScan()
         }
 
         btnLocate.setOnClickListener {
@@ -101,22 +146,6 @@ class MainActivity : Activity() {
             } else {
                 Toast.makeText(this, "Digite o IP do PC ou o nome do Bitmon", Toast.LENGTH_SHORT).show()
             }
-        }
-
-        btnFeed.setOnClickListener {
-            feedActiveBitmon()
-        }
-
-        btnPlay.setOnClickListener {
-            playActiveBitmon()
-        }
-
-        btnCheckout.setOnClickListener {
-            relocateToPhone()
-        }
-
-        btnCheckin.setOnClickListener {
-            returnToPc()
         }
 
         btnDepositRelay.setOnClickListener {
@@ -147,15 +176,86 @@ class MainActivity : Activity() {
     }
 
     private fun showEmptyRoomDisplay() {
+        stopHabitatRoamingAnimation()
         petNameText.text = "[Sala Vazia]"
-        petStatsText.text = "Fome: -- | Energia: -- | Feliz: --"
-        petStatusText.text = "Aguardando Bitmon..."
+        petLevelText.text = " • Sem Bitmon"
+        petHabitatStatusBadge.text = "Aguardando"
         petAvatarEmoji.text = "💤"
+        petAvatarEmoji.translationX = 0f
+        petAvatarEmoji.translationY = 0f
+
+        updateLiquidGauges(null)
+
         btnFeed.isEnabled = false
         btnPlay.isEnabled = false
         btnCheckout.isEnabled = (lastHostIp != null)
         btnCheckin.isEnabled = false
         btnDepositRelay.isEnabled = false
+    }
+
+    private fun updateLiquidGauges(mon: Bitmon?) {
+        val density = resources.displayMetrics.density
+        val maxFillDp = 56f
+        val minFillDp = 6f
+
+        fun applyFlask(fillView: View, percent: Int) {
+            val clamped = percent.coerceIn(0, 100)
+            val fillDp = minFillDp + (maxFillDp - minFillDp) * (clamped / 100f)
+            val params = fillView.layoutParams
+            params.height = (fillDp * density).toInt()
+            fillView.layoutParams = params
+
+            // Desatura / perde cor conforme o líquido esvazia
+            val alpha = 0.2f + 0.8f * (clamped / 100f)
+            fillView.alpha = alpha
+        }
+
+        if (mon == null) {
+            applyFlask(flaskHungerFill, 0)
+            applyFlask(flaskEnergyFill, 0)
+            applyFlask(flaskHappyFill, 0)
+            applyFlask(flaskXpFill, 0)
+            return
+        }
+
+        // Saciamento: se hunger=0, frasco está 100% cheio
+        val satiety = (100 - mon.hunger.toInt()).coerceIn(0, 100)
+        val energy = mon.energy.toInt().coerceIn(0, 100)
+        val happiness = mon.happiness.toInt().coerceIn(0, 100)
+        val xpProgress = ((mon.xp.toInt() % 100).coerceAtLeast(10))
+
+        applyFlask(flaskHungerFill, satiety)
+        applyFlask(flaskEnergyFill, energy)
+        applyFlask(flaskHappyFill, happiness)
+        applyFlask(flaskXpFill, xpProgress)
+    }
+
+    private fun startHabitatRoamingAnimation() {
+        roamAnimatorSet?.cancel()
+
+        val animX = ObjectAnimator.ofFloat(petAvatarEmoji, "translationX", -65f, 65f).apply {
+            duration = 3200
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+
+        val animY = ObjectAnimator.ofFloat(petAvatarEmoji, "translationY", -20f, 25f).apply {
+            duration = 2400
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+
+        roamAnimatorSet = AnimatorSet().apply {
+            playTogether(animX, animY)
+            start()
+        }
+    }
+
+    private fun stopHabitatRoamingAnimation() {
+        roamAnimatorSet?.cancel()
+        roamAnimatorSet = null
     }
 
     private fun handleSearchOrDirectIp(input: String) {
@@ -172,15 +272,16 @@ class MainActivity : Activity() {
 
     private fun connectDirectIp(ip: String, port: Int) {
         txtResults.text = "🔌 Conectando diretamente ao PC via HTTP em $ip:$port..."
+        lastHostIp = ip
+        lastHostPort = port
+
         scope.launch {
             val res = BitmonClient.fetchBitmon(ip, port)
             res.onSuccess { mon ->
-                lastHostIp = ip
-                lastHostPort = port
                 txtResults.text = "✅ Conectado ao PC ($ip:$port)!\n\n" +
                         "• Criatura no PC: ${mon.name} (Nível ${mon.level})\n" +
                         "• Status da sala PC: ${if (mon.healthStatus == 3) "📦 Ausente em outra sala" else "🟢 Ativo no PC"}\n\n" +
-                        "Clique em '🚀 Transportar para o Celular' para movê-lo para esta sala."
+                        "Clique em 'Trazer PC' para movê-lo para esta sala."
                 if (activeBitmon == null) {
                     btnCheckout.isEnabled = true
                 } else {
@@ -194,6 +295,26 @@ class MainActivity : Activity() {
                         "   ./bitmon portal draco.bitmon\n" +
                         "2. Verifique se o IP informado é o IP do computador na rede local (ex: 192.168.1.X)."
                 Toast.makeText(this@MainActivity, "Falha na conexão direta", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun performLocate(target: String) {
+        txtResults.text = "📡 Perguntando na LAN: Onde está o Bitmon '$target'?..."
+        scope.launch {
+            discoveryManager.locate(target, timeoutMs = 2500) { node ->
+                lastHostIp = node.ip
+                lastHostPort = node.httpPort
+                txtResults.text = "🎉 LOCALIZADO!\n\n" +
+                        "Monstro: $target\n" +
+                        "Hospedeiro: ${node.nodeId}\n" +
+                        "Endereço: ${node.ip}:${node.httpPort}\n\n" +
+                        "Clique em 'Trazer PC' para embarcá-lo."
+                if (activeBitmon == null) {
+                    btnCheckout.isEnabled = true
+                } else {
+                    btnCheckin.isEnabled = true
+                }
             }
         }
     }
@@ -230,27 +351,7 @@ class MainActivity : Activity() {
                 txtResults.text = "Nenhum nó Bitmon respondeu ao broadcast UDP 9999.\n\n" +
                         "💡 DICA DE ROTEADOR WI-FI:\n" +
                         "Se o seu roteador Wi-Fi bloquear broadcasts entre Wi-Fi e cabo Ethernet:\n" +
-                        "Digite o IP do PC no campo acima (ex: 192.168.1.3:8081) e clique em Buscar para conectar diretamente!"
-            }
-        }
-    }
-
-    private fun performLocate(target: String) {
-        txtResults.text = "📡 Perguntando na LAN: Onde está o Bitmon '$target'?..."
-        scope.launch {
-            discoveryManager.locate(target, timeoutMs = 2500) { node ->
-                lastHostIp = node.ip
-                lastHostPort = node.httpPort
-                txtResults.text = "🎉 LOCALIZADO!\n\n" +
-                        "Monstro: $target\n" +
-                        "Hospedeiro: ${node.nodeId}\n" +
-                        "Endereço: ${node.ip}:${node.httpPort}\n\n" +
-                        "Clique em '🚀 Transportar para o Celular' para embarcá-lo."
-                if (activeBitmon == null) {
-                    btnCheckout.isEnabled = true
-                } else {
-                    btnCheckin.isEnabled = true
-                }
+                        "Digite o IP do PC no campo acima (ex: 192.168.1.3:8081) e clique em Conectar!"
             }
         }
     }
@@ -273,6 +374,7 @@ class MainActivity : Activity() {
                 btnPlay.isEnabled = true
                 btnCheckout.isEnabled = false
                 btnCheckin.isEnabled = true
+                btnDepositRelay.isEnabled = true
 
                 txtResults.text = "🎒 ${mon.name} transportado para o celular!\n\n" +
                         "• Sala PC: Bloqueada com status 'Ausente em outra sala'\n" +
@@ -312,8 +414,8 @@ class MainActivity : Activity() {
                         "• Sala PC: Reativada com status Normal e novo XP/geração acumulados no celular."
                 Toast.makeText(this@MainActivity, "🏠 $returnedName devolvido ao PC!", Toast.LENGTH_LONG).show()
             }.onFailure { err ->
-                txtResults.text = "❌ Falha ao devolver: ${err.message}\nO Bitmon permanece seguro no celular."
-                Toast.makeText(this@MainActivity, "Falha na devolução: ${err.message}", Toast.LENGTH_SHORT).show()
+                txtResults.text = "❌ Falha ao devolver: ${err.message}"
+                Toast.makeText(this@MainActivity, "Falha ao devolver: ${err.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -325,16 +427,18 @@ class MainActivity : Activity() {
         }
 
         val newHunger = (mon.hunger - 20).coerceAtLeast(0)
+        val newXp = mon.xp + 15
         val newGen = mon.generation + 1
         val updated = mon.copy(
             hunger = newHunger,
+            xp = newXp,
             generation = newGen,
             lastCareTimestamp = System.currentTimeMillis() / 1000
         )
         activeBitmon = updated
         BitmonStorage.saveCarrier(filesDir, updated)
         updatePetDisplay()
-        Toast.makeText(this, "🍖 ${mon.name} foi alimentado!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "🍖 Alimentou ${mon.name}! (-20% Fome)", Toast.LENGTH_SHORT).show()
     }
 
     private fun playActiveBitmon() {
@@ -360,11 +464,29 @@ class MainActivity : Activity() {
         Toast.makeText(this, "⚽ Brincou com ${mon.name}! (+25 XP)", Toast.LENGTH_SHORT).show()
     }
 
+    private fun restActiveBitmon() {
+        val mon = activeBitmon ?: run {
+            Toast.makeText(this, "Nenhum Bitmon nesta sala", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val updated = mon.copy(
+            energy = 100,
+            xp = mon.xp + 10,
+            generation = mon.generation + 1,
+            lastCareTimestamp = System.currentTimeMillis() / 1000
+        )
+        activeBitmon = updated
+        BitmonStorage.saveCarrier(filesDir, updated)
+        updatePetDisplay()
+        Toast.makeText(this, "💤 ${mon.name} descansou e recuperou energia!", Toast.LENGTH_SHORT).show()
+    }
+
     private fun updatePetDisplay() {
         val mon = activeBitmon ?: return
         petNameText.text = mon.name
-        petStatsText.text = "Fome: ${mon.hunger}% | Energia: ${mon.energy}% | Feliz: ${mon.happiness}%"
-        petStatusText.text = "Nível ${mon.level} • Sala Celular • Gen #${mon.generation}"
+        petLevelText.text = " • Nível ${mon.level}"
+        petHabitatStatusBadge.text = "Gen #${mon.generation} • Ativo"
         btnDepositRelay.isEnabled = true
 
         val emoji = when (mon.speciesId.toInt()) {
@@ -385,6 +507,9 @@ class MainActivity : Activity() {
             else -> "👾"
         }
         petAvatarEmoji.text = emoji
+
+        updateLiquidGauges(mon)
+        startHabitatRoamingAnimation()
     }
 
     private fun depositActiveBitmonToRelay() {
@@ -449,9 +574,14 @@ class MainActivity : Activity() {
                         "• Salvo na sala do celular e pronto para brincar/alimentar (100% offline)!"
                 Toast.makeText(this@MainActivity, "🎉 ${mon.name} resgatado da nuvem!", Toast.LENGTH_LONG).show()
             }.onFailure { err ->
-                txtResults.text = "❌ Erro ao resgatar da nuvem:\n${err.message}\n\nVerifique se o código foi digitado corretamente ou se expirou."
-                Toast.makeText(this@MainActivity, "Falha: ${err.message}", Toast.LENGTH_SHORT).show()
+                txtResults.text = "❌ Falha no resgate da nuvem: ${err.message}"
+                Toast.makeText(this@MainActivity, "Erro: ${err.message}", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        stopHabitatRoamingAnimation()
     }
 }

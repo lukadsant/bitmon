@@ -568,6 +568,14 @@ const portalHTML = `<!DOCTYPE html>
     
     --pill-border: #C5B8FA;
     --nav-bg: #F4F5F8;
+    
+    /* Liquid Flask Colors */
+    --liquid-orange: #FF9F43;
+    --liquid-mint: #10AC84;
+    --liquid-pink: #FF6B81;
+    --liquid-purple: #7B61FF;
+    --flask-bg: #F4F6FA;
+    --flask-border: #D2D8E4;
   }
   
   * {
@@ -636,14 +644,14 @@ const portalHTML = `<!DOCTYPE html>
     border-radius: 20px;
   }
 
-  /* 2. Horizontal Category Pills */
-  .category-row {
+  /* 2. Interactive Liquid Flasks / Vials */
+  .flasks-row {
     display: flex;
     justify-content: space-between;
     padding-bottom: 16px;
-    gap: 8px;
+    gap: 10px;
   }
-  .cat-pill {
+  .flask-item {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -651,119 +659,133 @@ const portalHTML = `<!DOCTYPE html>
     cursor: pointer;
     transition: transform 0.15s ease;
   }
-  .cat-pill:active {
-    transform: scale(0.95);
+  .flask-item:active {
+    transform: scale(0.94);
   }
-  .cat-box {
+  .flask-vial {
     width: 52px;
-    height: 52px;
-    background: var(--bg-white);
-    border: 1.5px solid var(--pill-border);
+    height: 70px;
+    background: var(--flask-bg);
+    border: 1.5px solid var(--flask-border);
     border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.02);
   }
-  .cat-label {
+  .flask-liquid {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 0 0 16px 16px;
+    transition: height 0.4s ease, opacity 0.4s ease;
+    z-index: 1;
+  }
+  .liquid-orange {
+    background: linear-gradient(180deg, #FFA959 0%, #FF9F43 100%);
+    box-shadow: 0 -2px 6px rgba(255, 159, 67, 0.3);
+  }
+  .liquid-mint {
+    background: linear-gradient(180deg, #2ED573 0%, #10AC84 100%);
+    box-shadow: 0 -2px 6px rgba(16, 172, 132, 0.3);
+  }
+  .liquid-pink {
+    background: linear-gradient(180deg, #FF8096 0%, #FF6B81 100%);
+    box-shadow: 0 -2px 6px rgba(255, 107, 129, 0.3);
+  }
+  .liquid-purple {
+    background: linear-gradient(180deg, #9C88FF 0%, #7B61FF 100%);
+    box-shadow: 0 -2px 6px rgba(123, 97, 255, 0.3);
+  }
+  .flask-icon {
+    position: relative;
+    z-index: 2;
+    font-size: 1.35rem;
+    pointer-events: none;
+    text-shadow: 0 1px 3px rgba(255,255,255,0.8);
+  }
+  .flask-label {
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-primary);
     margin-top: 5px;
   }
 
-  /* 3. Section Titles */
-  .section-title {
-    font-size: 1.15rem;
-    font-weight: 800;
+  /* 3. Habitat Header (Above Card) */
+  .habitat-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+  .habitat-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .habitat-name {
+    font-size: 1.25rem;
+    font-weight: 900;
     color: var(--text-primary);
-    margin: 6px 0 10px 0;
-    letter-spacing: -0.3px;
+  }
+  .habitat-meta {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .habitat-badge {
+    background: #EAF9EC;
+    color: #1B5E20;
+    border: 1px solid #A5D6A7;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 12px;
   }
 
-  /* 4. Hero Card (Special Offer style from design) */
-  .hero-card {
-    background: var(--hero-bg);
+  /* 4. Habitat Playground Card (~230px, Open Canvas, Roaming Animation) */
+  .hero-card.habitat-playground {
+    background: linear-gradient(180deg, #C9E9FE 0%, #B2DCF9 100%);
+    border: 2px solid #99D1FA;
     border-radius: 26px;
-    padding: 22px;
+    min-height: 230px;
+    padding: 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 12px 28px rgba(188, 227, 253, 0.45);
+    justify-content: center;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 10px 24px rgba(188, 227, 253, 0.5);
+    margin-bottom: 6px;
   }
-  .hero-left {
-    flex: 1;
-    z-index: 2;
+  .habitat-floor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
   }
-  .hero-name {
-    font-size: 1.45rem;
-    font-weight: 900;
-    color: var(--hero-text);
-    text-transform: capitalize;
-  }
-  .hero-meta {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--hero-sub);
-    margin-top: 2px;
-  }
-  .hero-badge {
-    display: inline-block;
-    background: rgba(255,255,255,0.7);
-    color: var(--hero-text);
-    font-size: 0.7rem;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 14px;
-    margin-top: 8px;
-    backdrop-filter: blur(4px);
-  }
-  .hero-right {
-    position: relative;
-    z-index: 2;
-  }
-  .pet-sprite {
-    width: 100px;
-    height: 100px;
+  .wandering-sprite {
+    width: 90px;
+    height: 90px;
     image-rendering: pixelated;
-    filter: drop-shadow(0 6px 12px rgba(12, 59, 94, 0.25));
-    animation: floatAnimation 2.2s ease-in-out infinite alternate;
+    filter: drop-shadow(0 8px 14px rgba(12, 59, 94, 0.3));
+    z-index: 2;
+    animation: roamPlayground 6s ease-in-out infinite alternate;
   }
-  @keyframes floatAnimation {
-    0% { transform: translateY(0px) rotate(0deg); }
-    100% { transform: translateY(-7px) rotate(1deg); }
-  }
-
-  /* Stat Bars inside Hero */
-  .stat-bars {
-    margin-top: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .stat-item {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--hero-sub);
-    display: flex;
-    justify-content: space-between;
-    width: 140px;
-  }
-  .bar-container {
-    width: 140px;
-    height: 6px;
-    background: rgba(255,255,255,0.5);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    background: var(--hero-text);
-    border-radius: 6px;
-    transition: width 0.3s ease;
+  @keyframes roamPlayground {
+    0% { transform: translate(-65px, 12px) scaleX(1); }
+    25% { transform: translate(-20px, -22px) scaleX(1); }
+    48% { transform: translate(35px, 6px) scaleX(1); }
+    52% { transform: translate(35px, 6px) scaleX(-1); }
+    75% { transform: translate(65px, -18px) scaleX(-1); }
+    100% { transform: translate(-5px, 15px) scaleX(-1); }
   }
 
   /* Carousel Dots */
@@ -771,7 +793,7 @@ const portalHTML = `<!DOCTYPE html>
     display: flex;
     justify-content: center;
     gap: 6px;
-    padding: 8px 0 16px 0;
+    padding: 6px 0 14px 0;
   }
   .dot {
     width: 6px;
@@ -784,38 +806,49 @@ const portalHTML = `<!DOCTYPE html>
     width: 8px;
   }
 
-  /* 5. Services Grid (6 Pastel Cards) */
+  /* Section Title */
+  .section-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 6px 0 10px 0;
+    letter-spacing: -0.3px;
+  }
+
+  /* 5. Services Grid (3 Columns) */
   .services-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
     margin-bottom: 16px;
   }
   .service-card {
-    border-radius: 22px;
-    height: 105px;
-    padding: 14px;
+    border-radius: 18px;
+    min-height: 92px;
+    padding: 10px 6px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
+    text-align: center;
     cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
     user-select: none;
   }
   .service-card:active {
-    transform: scale(0.97);
+    transform: scale(0.95);
   }
   .card-icon {
-    font-size: 1.6rem;
-    margin-bottom: 4px;
+    font-size: 1.45rem;
+    margin-bottom: 2px;
   }
   .card-title {
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: -0.2px;
   }
   .card-desc {
-    font-size: 0.72rem;
+    font-size: 0.65rem;
     font-weight: 600;
     opacity: 0.85;
     margin-top: 1px;
@@ -1010,65 +1043,58 @@ const portalHTML = `<!DOCTYPE html>
     <div class="badge-status">🟢 Online</div>
   </div>
 
-  <!-- 2. Category Badges (Pills) -->
-  <div class="category-row">
-    <div class="cat-pill" onclick="sendAction('feed')">
-      <div class="cat-box">🍖</div>
-      <div class="cat-label">Comer</div>
+  <!-- 2. Interactive Liquid Flasks / Vials (Fome, Energia, Feliz, XP) -->
+  <div class="flasks-row">
+    <!-- Flask 1: Fome (Saciado) -->
+    <div class="flask-item" onclick="sendAction('feed')" title="Alimentar (-20% Fome)">
+      <div class="flask-vial">
+        <div id="flaskHungerLiquid" class="flask-liquid liquid-orange" style="height: 75%;"></div>
+        <div class="flask-icon">🍖</div>
+      </div>
+      <div class="flask-label">Fome</div>
     </div>
-    <div class="cat-pill" onclick="sendAction('play')">
-      <div class="cat-box">⚽</div>
-      <div class="cat-label">Brincar</div>
+
+    <!-- Flask 2: Energia -->
+    <div class="flask-item" onclick="sendAction('sleep')" title="Descansar (Recarregar 100%)">
+      <div class="flask-vial">
+        <div id="flaskEnergyLiquid" class="flask-liquid liquid-mint" style="height: 100%;"></div>
+        <div class="flask-icon">⚡</div>
+      </div>
+      <div class="flask-label">Energia</div>
     </div>
-    <div class="cat-pill" onclick="openRelayModal()">
-      <div class="cat-box">☁️</div>
-      <div class="cat-label">Nuvem</div>
+
+    <!-- Flask 3: Felicidade -->
+    <div class="flask-item" onclick="sendAction('play')" title="Brincar (+25 XP e Felicidade)">
+      <div class="flask-vial">
+        <div id="flaskHappyLiquid" class="flask-liquid liquid-pink" style="height: 90%;"></div>
+        <div class="flask-icon">💖</div>
+      </div>
+      <div class="flask-label">Feliz</div>
     </div>
-    <div class="cat-pill" onclick="toggleCarrier()">
-      <div class="cat-box">🚪</div>
-      <div class="cat-label">Sala PC</div>
-    </div>
-    <div class="cat-pill" onclick="openExportModal()">
-      <div class="cat-box">✨</div>
-      <div class="cat-label">QR Code</div>
+
+    <!-- Flask 4: XP / Nível -->
+    <div class="flask-item" onclick="openLevelInfo()" title="Progresso de Nível">
+      <div class="flask-vial">
+        <div id="flaskXpLiquid" class="flask-liquid liquid-purple" style="height: 45%;"></div>
+        <div class="flask-icon">⭐</div>
+      </div>
+      <div class="flask-label">XP</div>
     </div>
   </div>
 
-  <!-- 3. Section Title -->
-  <div class="section-title">Meu Companheiro</div>
-
-  <!-- 4. Hero Card (Pastel Sky Blue) -->
-  <div class="hero-card">
-    <div class="hero-left">
-      <div id="petName" class="hero-name">Carregando...</div>
-      <div id="petMeta" class="hero-meta">Nível 1 • CyberLizard</div>
-      
-      <div class="stat-bars">
-        <div class="stat-item">
-          <span>FOME</span>
-          <span id="petHunger">0%</span>
-        </div>
-        <div class="bar-container"><div id="hungerBar" class="bar-fill" style="width: 20%;"></div></div>
-
-        <div class="stat-item">
-          <span>ENERGIA</span>
-          <span id="petEnergy">100%</span>
-        </div>
-        <div class="bar-container"><div id="energyBar" class="bar-fill" style="width: 80%;"></div></div>
-
-        <div class="stat-item">
-          <span>FELIZ</span>
-          <span id="petHappy">100%</span>
-        </div>
-        <div class="bar-container"><div id="happyBar" class="bar-fill" style="width: 100%;"></div></div>
-      </div>
-
-      <div id="carrierBadge" class="hero-badge">CONECTADO AO PC 💻</div>
+  <!-- 3. Pet Title Header (Above Habitat) -->
+  <div class="habitat-header">
+    <div class="habitat-title-wrap">
+      <span id="petName" class="habitat-name">Carregando...</span>
+      <span id="petMeta" class="habitat-meta"> • Nível 1</span>
     </div>
+    <div id="carrierBadge" class="habitat-badge">NA SALA PC 💻</div>
+  </div>
 
-    <div class="hero-right">
-      <img id="petSprite" class="pet-sprite" src="/api/render.png" alt="Bitmon Sprite">
-    </div>
+  <!-- 4. Hero Card: Habitat Playground (~230px, Open Canvas, Roaming Creature) -->
+  <div class="hero-card habitat-playground">
+    <div class="habitat-floor"></div>
+    <img id="petSprite" class="pet-sprite wandering-sprite" src="/api/render.png" alt="Bitmon Sprite">
   </div>
 
   <!-- Pagination Dots -->
@@ -1081,48 +1107,48 @@ const portalHTML = `<!DOCTYPE html>
   <!-- 5. Section Title -->
   <div class="section-title">Serviços &amp; Conexões</div>
 
-  <!-- 6. 6 Pastel Service Cards Grid -->
+  <!-- 6. 6 Pastel Service Cards Grid (3 Columns) -->
   <div class="services-grid">
     <!-- Card 1: Feed (Pastel Blue) -->
     <div class="service-card card-blue" onclick="sendAction('feed')">
       <div class="card-icon">🍖</div>
       <div class="card-title">Alimentar</div>
-      <div class="card-desc">-20% Fome e +XP</div>
+      <div class="card-desc">-20% Fome</div>
     </div>
 
     <!-- Card 2: Play (Pastel Aqua) -->
     <div class="service-card card-aqua" onclick="sendAction('play')">
       <div class="card-icon">⚽</div>
       <div class="card-title">Brincar</div>
-      <div class="card-desc">+25 XP e Felicidade</div>
+      <div class="card-desc">+25 XP</div>
     </div>
 
-    <!-- Card 3: Sleep (Pastel Mint) -->
-    <div class="service-card card-mint" onclick="sendAction('sleep')">
-      <div class="card-icon">💤</div>
-      <div class="card-title">Descansar</div>
-      <div class="card-desc">Recarregar 100%</div>
-    </div>
-
-    <!-- Card 4: Cloud Trade (Pastel Pink) -->
+    <!-- Card 3: Cloud Trade (Pastel Pink) -->
     <div class="service-card card-pink" onclick="openRelayModal()">
       <div class="card-icon">☁️</div>
-      <div class="card-title">Troca Nuvem 4G</div>
-      <div class="card-desc">Código de 6 dígitos</div>
+      <div class="card-title">Troca 4G</div>
+      <div class="card-desc">Nuvem</div>
     </div>
 
-    <!-- Card 5: Checkout / Relocate (Pastel Lime) -->
-    <div id="transferBtn" class="service-card card-lime" onclick="toggleCarrier()">
+    <!-- Card 4: Checkout / Trazer PC (Pastel Mint) -->
+    <div id="transferBtn" class="service-card card-mint" onclick="toggleCarrier()">
       <div class="card-icon">🚀</div>
       <div id="transferLabel" class="card-title">Embarcar Celular</div>
-      <div class="card-desc">Checkout / Checkin</div>
+      <div class="card-desc">Checkout</div>
     </div>
 
-    <!-- Card 6: QR Code / Beam (Pastel Lavender) -->
-    <div class="service-card card-lavender" onclick="openExportModal()">
+    <!-- Card 5: Sleep / Descansar (Pastel Lavender) -->
+    <div class="service-card card-lavender" onclick="sendAction('sleep')">
+      <div class="card-icon">💤</div>
+      <div class="card-title">Descansar</div>
+      <div class="card-desc">100% Energia</div>
+    </div>
+
+    <!-- Card 6: QR Code / Beam (Pastel Lime) -->
+    <div class="service-card card-lime" onclick="openExportModal()">
       <div class="card-icon">📷</div>
       <div class="card-title">Código QR</div>
-      <div class="card-desc">Transferência Óptica</div>
+      <div class="card-desc">Transferir</div>
     </div>
   </div>
 
@@ -1249,38 +1275,69 @@ function syncBinaryPayload(pet) {
   }
 }
 
+function openLevelInfo() {
+  if (!currentPet) return;
+  alert("⭐ Status de Progresso:\n• Nível: " + currentPet.level + "\n• XP Acumulado: " + currentPet.xp + "\n• Próximo Nível: " + ((currentPet.level) * 100) + " XP\n• Geração: #" + currentPet.generation);
+}
+
 function updateUI() {
   const badge = document.getElementById("carrierBadge");
   const tLabel = document.getElementById("transferLabel");
 
   if (isMobileCarrier) {
-    badge.innerText = "NA SALA CELULAR 📱 (OFFLINE)";
-    badge.style.background = "#FEF3C7";
-    badge.style.color = "#92400E";
-    if (tLabel) tLabel.innerText = "Devolver ao PC";
+    if (badge) {
+      badge.innerText = "SALA CELULAR 📱";
+      badge.style.background = "#FEF3C7";
+      badge.style.color = "#92400E";
+    }
+    if (tLabel) tLabel.innerText = "Devolver PC";
   } else {
-    badge.innerText = "NA SALA PC 💻 (PORTAL ATIVO)";
-    badge.style.background = "#E0F2FE";
-    badge.style.color = "#0369A1";
+    if (badge) {
+      badge.innerText = "SALA PC 💻";
+      badge.style.background = "#E0F2FE";
+      badge.style.color = "#0369A1";
+    }
     if (tLabel) tLabel.innerText = "Embarcar Celular";
   }
 
   if (!currentPet) return;
 
-  document.getElementById("petName").innerText = currentPet.name;
-  document.getElementById("petMeta").innerText = "Nível " + currentPet.level + " • " + (currentPet.species_name || "Bitmon");
-  
-  document.getElementById("petHunger").innerText = currentPet.hunger + "%";
-  document.getElementById("hungerBar").style.width = Math.min(100, currentPet.hunger) + "%";
+  const pName = document.getElementById("petName");
+  const pMeta = document.getElementById("petMeta");
+  if (pName) pName.innerText = currentPet.name;
+  if (pMeta) pMeta.innerText = " • Nível " + currentPet.level + " (" + (currentPet.species_name || "Bitmon") + ")";
 
-  document.getElementById("petEnergy").innerText = currentPet.energy + "%";
-  document.getElementById("energyBar").style.width = Math.min(100, currentPet.energy) + "%";
+  // Atualiza frascos de líquido (Fome/Saciado, Energia, Felicidade, XP)
+  const satiety = Math.max(0, Math.min(100, 100 - (currentPet.hunger || 0)));
+  const energy = Math.max(0, Math.min(100, currentPet.energy || 0));
+  const happy = Math.max(0, Math.min(100, currentPet.happiness || 0));
+  const xpProg = Math.max(10, Math.min(100, (currentPet.xp || 0) % 100));
 
-  document.getElementById("petHappy").innerText = currentPet.happiness + "%";
-  document.getElementById("happyBar").style.width = Math.min(100, currentPet.happiness) + "%";
+  const hLiq = document.getElementById("flaskHungerLiquid");
+  const eLiq = document.getElementById("flaskEnergyLiquid");
+  const pLiq = document.getElementById("flaskHappyLiquid");
+  const xLiq = document.getElementById("flaskXpLiquid");
+
+  if (hLiq) {
+    hLiq.style.height = satiety + "%";
+    hLiq.style.opacity = (0.2 + 0.8 * (satiety / 100)).toFixed(2);
+  }
+  if (eLiq) {
+    eLiq.style.height = energy + "%";
+    eLiq.style.opacity = (0.2 + 0.8 * (energy / 100)).toFixed(2);
+  }
+  if (pLiq) {
+    pLiq.style.height = happy + "%";
+    pLiq.style.opacity = (0.2 + 0.8 * (happy / 100)).toFixed(2);
+  }
+  if (xLiq) {
+    xLiq.style.height = xpProg + "%";
+    xLiq.style.opacity = (0.3 + 0.7 * (xpProg / 100)).toFixed(2);
+  }
 
   if (currentPet.sprite_data_uri) {
-    document.getElementById("petSprite").src = currentPet.sprite_data_uri;
+    const sImg = document.getElementById("petSprite");
+    if (sImg) sImg.src = currentPet.sprite_data_uri;
   }
 }
 
