@@ -2,6 +2,7 @@ package org.bitmon
 
 import android.app.Activity
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -25,12 +26,15 @@ class MainActivity : Activity() {
     private lateinit var petNameText: TextView
     private lateinit var petStatsText: TextView
     private lateinit var petStatusText: TextView
+    private lateinit var petAvatarEmoji: TextView
     private lateinit var txtResults: TextView
     private lateinit var editSearchTarget: EditText
-    private lateinit var btnFeed: Button
-    private lateinit var btnPlay: Button
-    private lateinit var btnCheckout: Button
-    private lateinit var btnCheckin: Button
+    private lateinit var btnFeed: View
+    private lateinit var btnPlay: View
+    private lateinit var btnCheckout: View
+    private lateinit var btnCheckin: View
+    private lateinit var btnScanLan: View
+    private lateinit var btnCloudRelayCard: View
     private lateinit var editRelayServer: EditText
     private lateinit var editTradeCode: EditText
     private lateinit var btnClaimRelay: Button
@@ -49,25 +53,45 @@ class MainActivity : Activity() {
         petNameText = findViewById(R.id.petNameText)
         petStatsText = findViewById(R.id.petStatsText)
         petStatusText = findViewById(R.id.petStatusText)
+        petAvatarEmoji = findViewById(R.id.petAvatarEmoji)
         txtResults = findViewById(R.id.txtResults)
         editSearchTarget = findViewById(R.id.editSearchTarget)
         btnFeed = findViewById(R.id.btnFeed)
         btnPlay = findViewById(R.id.btnPlay)
         btnCheckout = findViewById(R.id.btnCheckout)
         btnCheckin = findViewById(R.id.btnCheckin)
+        btnScanLan = findViewById(R.id.btnScanLan)
+        btnCloudRelayCard = findViewById(R.id.btnCloudRelayCard)
         editRelayServer = findViewById(R.id.editRelayServer)
         editTradeCode = findViewById(R.id.editTradeCode)
         btnClaimRelay = findViewById(R.id.btnClaimRelay)
         btnDepositRelay = findViewById(R.id.btnDepositRelay)
 
-        val btnScanLan = findViewById<Button>(R.id.btnScanLan)
         val btnLocate = findViewById<Button>(R.id.btnLocate)
+        val pillScan = findViewById<View>(R.id.pillScan)
+        val pillCloud = findViewById<View>(R.id.pillCloud)
+        val pillPet = findViewById<View>(R.id.pillPet)
+        val pillPc = findViewById<View>(R.id.pillPc)
+        val pillStatus = findViewById<View>(R.id.pillStatus)
 
         // 1. Inicializa o estado da sala celular a partir do armazenamento local
         initLocalRoomState()
 
         btnScanLan.setOnClickListener {
             performLanScan()
+        }
+
+        btnCloudRelayCard.setOnClickListener {
+            editTradeCode.requestFocus()
+            Toast.makeText(this, "Digite o código 4G ou clique em Depositar!", Toast.LENGTH_SHORT).show()
+        }
+
+        pillScan.setOnClickListener { performLanScan() }
+        pillCloud.setOnClickListener { editTradeCode.requestFocus() }
+        pillPet.setOnClickListener { feedActiveBitmon() }
+        pillPc.setOnClickListener { relocateToPhone() }
+        pillStatus.setOnClickListener {
+            Toast.makeText(this, "Bitmon Mobile Carrier • Design Pastel Ativo", Toast.LENGTH_SHORT).show()
         }
 
         btnLocate.setOnClickListener {
@@ -123,9 +147,10 @@ class MainActivity : Activity() {
     }
 
     private fun showEmptyRoomDisplay() {
-        petNameText.text = "🏠 [Sala Celular Vazia]"
-        petStatsText.text = "Fome: -- | Energia: -- | Felicidade: -- | XP: --"
-        petStatusText.text = "Status: Aguardando transporte de Bitmon do PC"
+        petNameText.text = "[Sala Vazia]"
+        petStatsText.text = "Fome: -- | Energia: -- | Feliz: --"
+        petStatusText.text = "Aguardando Bitmon..."
+        petAvatarEmoji.text = "💤"
         btnFeed.isEnabled = false
         btnPlay.isEnabled = false
         btnCheckout.isEnabled = (lastHostIp != null)
@@ -337,10 +362,29 @@ class MainActivity : Activity() {
 
     private fun updatePetDisplay() {
         val mon = activeBitmon ?: return
-        petNameText.text = "👾 ${mon.name} (Nível ${mon.level})"
-        petStatsText.text = "Fome: ${mon.hunger}% | Energia: ${mon.energy}% | Felicidade: ${mon.happiness}% | XP: ${mon.xp}"
-        petStatusText.text = "Status: 🎒 Na Sala Celular (Offline) - Gen #${mon.generation}"
+        petNameText.text = mon.name
+        petStatsText.text = "Fome: ${mon.hunger}% | Energia: ${mon.energy}% | Feliz: ${mon.happiness}%"
+        petStatusText.text = "Nível ${mon.level} • Sala Celular • Gen #${mon.generation}"
         btnDepositRelay.isEnabled = true
+
+        val emoji = when (mon.speciesId.toInt()) {
+            1 -> "🦎"
+            2 -> "🐶"
+            3 -> "🐱"
+            4 -> "🦅"
+            5 -> "🐢"
+            6 -> "🐠"
+            7 -> "🐵"
+            8 -> "🐍"
+            9 -> "🦊"
+            10 -> "🐉"
+            11 -> "🐻"
+            12 -> "🦁"
+            13 -> "🐙"
+            14 -> "☀️"
+            else -> "👾"
+        }
+        petAvatarEmoji.text = emoji
     }
 
     private fun depositActiveBitmonToRelay() {

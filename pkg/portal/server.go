@@ -528,197 +528,427 @@ const portalHTML = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Bitmon">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1f2937">
-<title>Bitmon Portal 🚀</title>
+<meta name="theme-color" content="#F8F9FE">
+<title>Bitmon • Modern Pet Portal 🐾</title>
 <style>
   :root {
-    --bg-color: #0d1117;
-    --console-frame: #1f2937;
-    --screen-bg: #8ba888;
-    --screen-text: #112211;
-    --accent: #10b981;
-    --accent-gold: #f59e0b;
-    --btn-blue: #3b82f6;
-    --btn-red: #ef4444;
+    --bg-main: #F8F9FE;
+    --bg-white: #FFFFFF;
+    --text-primary: #1E2022;
+    --text-secondary: #72777A;
+    --text-dim: #9EA3AE;
+    --accent-purple: #7B61FF;
+    --accent-purple-light: #EAE6FE;
+    
+    /* Paleta Pastel mohbiledesign.jpg */
+    --hero-bg: #BCE3FD;
+    --hero-text: #0C3B5E;
+    --hero-sub: #1A5682;
+    
+    --card-blue: #CBE5FF;
+    --card-text-blue: #0E3E6A;
+    
+    --card-aqua: #C2F0F7;
+    --card-text-aqua: #084A54;
+    
+    --card-mint: #C3F4DE;
+    --card-text-mint: #0C4C33;
+    
+    --card-pink: #FED5E9;
+    --card-text-pink: #66133C;
+    
+    --card-lime: #DAF5BE;
+    --card-text-lime: #264C09;
+    
+    --card-lavender: #E1D7FE;
+    --card-text-lavender: #3C227E;
+    
+    --pill-border: #C5B8FA;
+    --nav-bg: #F4F5F8;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: monospace, sans-serif; -webkit-tap-highlight-color: transparent; }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
   body {
-    background-color: var(--bg-color);
-    color: #e5e7eb;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 16px;
+    padding: 16px 14px 90px 14px;
   }
-  .console {
-    background: linear-gradient(145deg, #2b3544, #19202b);
-    border: 4px solid #374151;
-    border-radius: 28px;
-    padding: 24px;
+  
+  .app-container {
     width: 100%;
-    max-width: 380px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 2px 4px rgba(255,255,255,0.1);
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  
+  /* 1. Header */
+  .top-header {
+    display: flex;
+    align-items: center;
+    padding-bottom: 14px;
+  }
+  .avatar-circle {
+    height: 46px;
+    width: 46px;
+    border-radius: 50%;
+    background: var(--card-lavender);
+    border: 2px solid var(--pill-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 10px rgba(123, 97, 255, 0.15);
+  }
+  .header-info {
+    flex: 1;
+    padding-left: 12px;
+  }
+  .header-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .header-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+  .badge-status {
+    background: #EAF9EC;
+    color: #1B5E20;
+    border: 1px solid #A5D6A7;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* 2. Horizontal Category Pills */
+  .category-row {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    gap: 8px;
+  }
+  .cat-pill {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
   }
-  .brand {
-    font-size: 0.85rem;
-    font-weight: bold;
-    letter-spacing: 3px;
-    color: #9ca3af;
-    margin-bottom: 12px;
-    text-transform: uppercase;
+  .cat-pill:active {
+    transform: scale(0.95);
   }
-  .screen {
-    background-color: var(--screen-bg);
-    color: var(--screen-text);
-    border: 4px solid #142314;
-    border-radius: 12px;
-    width: 100%;
-    padding: 16px;
-    box-shadow: inset 0 4px 10px rgba(0,0,0,0.4);
+  .cat-box {
+    width: 52px;
+    height: 52px;
+    background: var(--bg-white);
+    border: 1.5px solid var(--pill-border);
+    border-radius: 18px;
     display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+  }
+  .cat-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 5px;
+  }
+
+  /* 3. Section Titles */
+  .section-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 6px 0 10px 0;
+    letter-spacing: -0.3px;
+  }
+
+  /* 4. Hero Card (Special Offer style from design) */
+  .hero-card {
+    background: var(--hero-bg);
+    border-radius: 26px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 12px 28px rgba(188, 227, 253, 0.45);
     position: relative;
     overflow: hidden;
   }
-  .screen::before {
-    content: " ";
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: repeating-linear-gradient(rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 2px, transparent 2px, transparent 4px);
-    pointer-events: none;
+  .hero-left {
+    flex: 1;
+    z-index: 2;
+  }
+  .hero-name {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--hero-text);
+    text-transform: capitalize;
+  }
+  .hero-meta {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--hero-sub);
+    margin-top: 2px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.7);
+    color: var(--hero-text);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 14px;
+    margin-top: 8px;
+    backdrop-filter: blur(4px);
+  }
+  .hero-right {
+    position: relative;
+    z-index: 2;
   }
   .pet-sprite {
-    width: 140px;
-    height: 140px;
+    width: 100px;
+    height: 100px;
     image-rendering: pixelated;
-    margin: 8px 0;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
-    animation: idleBounce 1.4s ease-in-out infinite alternate;
+    filter: drop-shadow(0 6px 12px rgba(12, 59, 94, 0.25));
+    animation: floatAnimation 2.2s ease-in-out infinite alternate;
   }
-  @keyframes idleBounce {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-8px); }
+  @keyframes floatAnimation {
+    0% { transform: translateY(0px) rotate(0deg); }
+    100% { transform: translateY(-7px) rotate(1deg); }
   }
-  .pet-name {
-    font-size: 1.4rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+
+  /* Stat Bars inside Hero */
+  .stat-bars {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
   }
-  .pet-meta {
-    font-size: 0.85rem;
-    font-weight: bold;
-    margin-bottom: 6px;
-    opacity: 0.9;
-  }
-  .stat-row {
-    width: 100%;
+  .stat-item {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--hero-sub);
     display: flex;
     justify-content: space-between;
-    font-size: 0.8rem;
-    font-weight: bold;
-    margin-top: 4px;
+    width: 140px;
   }
-  .bar-bg {
-    width: 100%;
-    background: rgba(0,0,0,0.2);
-    height: 8px;
-    border-radius: 4px;
+  .bar-container {
+    width: 140px;
+    height: 6px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 6px;
     overflow: hidden;
-    margin-top: 2px;
-    margin-bottom: 6px;
   }
   .bar-fill {
     height: 100%;
-    background: #112211;
-    transition: width 0.3s;
-  }
-  .badge {
-    padding: 4px 8px;
+    background: var(--hero-text);
     border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 900;
-    background: #142314;
-    color: #8ba888;
-    margin-top: 6px;
+    transition: width 0.3s ease;
   }
-  .controls {
-    width: 100%;
+
+  /* Carousel Dots */
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 0 16px 0;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #D1D5DB;
+  }
+  .dot.active {
+    background: var(--accent-purple);
+    width: 8px;
+  }
+
+  /* 5. Services Grid (6 Pastel Cards) */
+  .services-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 20px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
   }
-  .btn {
-    background: #374151;
-    color: #f3f4f6;
-    border: none;
-    border-bottom: 4px solid #1f2937;
-    border-radius: 12px;
-    padding: 12px 6px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    cursor: pointer;
+  .service-card {
+    border-radius: 22px;
+    height: 105px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    transition: all 0.1s active;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
   }
-  .btn:active {
-    transform: translateY(2px);
-    border-bottom-width: 2px;
+  .service-card:active {
+    transform: scale(0.97);
   }
-  .btn-transfer {
-    grid-column: span 3;
-    padding: 14px;
-    font-size: 1rem;
+  .card-icon {
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .card-desc {
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.85;
+    margin-top: 1px;
+  }
+
+  /* Card Color Themes */
+  .card-blue {
+    background: var(--card-blue);
+    color: var(--card-text-blue);
+    box-shadow: 0 4px 14px rgba(203, 229, 255, 0.4);
+  }
+  .card-aqua {
+    background: var(--card-aqua);
+    color: var(--card-text-aqua);
+    box-shadow: 0 4px 14px rgba(194, 240, 247, 0.4);
+  }
+  .card-mint {
+    background: var(--card-mint);
+    color: var(--card-text-mint);
+    box-shadow: 0 4px 14px rgba(195, 244, 222, 0.4);
+  }
+  .card-pink {
+    background: var(--card-pink);
+    color: var(--card-text-pink);
+    box-shadow: 0 4px 14px rgba(254, 213, 233, 0.4);
+  }
+  .card-lime {
+    background: var(--card-lime);
+    color: var(--card-text-lime);
+    box-shadow: 0 4px 14px rgba(218, 245, 190, 0.4);
+  }
+  .card-lavender {
+    background: var(--card-lavender);
+    color: var(--card-text-lavender);
+    box-shadow: 0 4px 14px rgba(225, 215, 254, 0.4);
+  }
+
+  /* 6. Console / Operations Box */
+  .console-box {
+    background: var(--bg-white);
+    border: 1px solid #EAEFF5;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+    margin-bottom: 20px;
+  }
+  .console-header {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .status-box {
+    background: #F1F3F9;
+    color: var(--text-primary);
+    padding: 12px;
     border-radius: 14px;
-  }
-  .btn-carrier {
-    background: #059669;
-    border-color: #047857;
-  }
-  .btn-return {
-    background: #d97706;
-    border-color: #b45309;
-  }
-  .btn-aux {
-    background: #4b5563;
-    border-color: #374151;
-    font-size: 0.75rem;
-    padding: 8px 4px;
-  }
-  .status-bar {
-    margin-top: 14px;
-    font-size: 0.75rem;
-    color: #9ca3af;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
     text-align: center;
+    margin-bottom: 12px;
   }
+  .btn-apk {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: var(--accent-purple);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.85rem;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(123, 97, 255, 0.25);
+    transition: transform 0.15s ease;
+  }
+  .btn-apk:active {
+    transform: scale(0.98);
+  }
+
+  /* 7. Bottom Floating Pill Nav (Directly from mohbiledesign.jpg) */
+  .bottom-nav-pill {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 220px;
+    height: 56px;
+    background: var(--nav-bg);
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.09);
+    z-index: 50;
+    border: 1px solid rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+  }
+  .nav-item {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    cursor: pointer;
+    margin: 0 6px;
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  .nav-item.active {
+    background: var(--accent-purple);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(123, 97, 255, 0.35);
+  }
+
+  /* Modals */
   .modal-overlay {
     display: none;
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.85);
+    background: rgba(20, 24, 30, 0.6);
+    backdrop-filter: blur(6px);
     z-index: 100;
     justify-content: center;
     align-items: center;
     padding: 16px;
   }
   .modal-box {
-    background: #1f2937;
-    border: 3px solid #374151;
-    border-radius: 20px;
-    padding: 20px;
+    background: var(--bg-white);
+    border-radius: 24px;
+    padding: 22px;
     max-width: 340px;
     width: 100%;
     display: flex;
@@ -726,101 +956,233 @@ const portalHTML = `<!DOCTYPE html>
     align-items: center;
     text-align: center;
     gap: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
   }
-  .modal-box textarea {
+  .modal-box h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .modal-box p {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+  .modal-box textarea, .modal-box input {
     width: 100%;
-    height: 70px;
-    background: #111827;
-    color: #10b981;
-    border: 1px solid #374151;
-    border-radius: 8px;
-    padding: 8px;
-    font-size: 0.75rem;
-    word-break: break-all;
-    resize: none;
+    background: #F1F3F9;
+    color: var(--text-primary);
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 0.8rem;
+    box-sizing: border-box;
+  }
+  .btn-modal {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .btn-modal-primary {
+    background: var(--accent-purple);
+    color: #FFFFFF;
+  }
+  .btn-modal-cancel {
+    background: #F1F3F9;
+    color: var(--text-secondary);
   }
 </style>
 </head>
 <body>
 
-<div class="console">
-  <div class="brand">★ BITMON PROTOCOL PWA ★</div>
+<div class="app-container">
 
-  <div class="screen">
-    <div id="petName" class="pet-name">Carregando...</div>
-    <div id="petMeta" class="pet-meta">---</div>
-    <img id="petSprite" class="pet-sprite" src="/api/render.png" alt="Bitmon Sprite">
-    
-    <div class="stat-row">
-      <span>NÍVEL <span id="petLvl">1</span></span>
-      <span>XP <span id="petXp">0</span></span>
+  <!-- 1. Header -->
+  <div class="top-header">
+    <div class="avatar-circle">👾</div>
+    <div class="header-info">
+      <div class="header-title">Olá, Treinador 👋</div>
+      <div class="header-sub">Bitmon Web Portal</div>
     </div>
-    <div class="bar-bg"><div id="xpBar" class="bar-fill" style="width: 10%;"></div></div>
-
-    <div class="stat-row">
-      <span>FOME <span id="petHunger">0%</span></span>
-      <span>ENERGIA <span id="petEnergy">100%</span></span>
-    </div>
-    <div class="stat-row">
-      <span>FELICIDADE <span id="petHappy">100%</span></span>
-      <span id="petGen">GEN #1</span>
-    </div>
-
-    <div id="carrierBadge" class="badge">CONECTADO AO PC 💻</div>
+    <div class="badge-status">🟢 Online</div>
   </div>
 
-  <div class="controls">
-    <button class="btn" onclick="sendAction('feed')">🍎<span>Comer</span></button>
-    <button class="btn" onclick="sendAction('play')">🎾<span>Brincar</span></button>
-    <button class="btn" onclick="sendAction('sleep')">💤<span>Soneca</span></button>
-
-    <button id="transferBtn" class="btn btn-transfer btn-carrier" onclick="toggleCarrier()">
-      🚀 Embarcar no Celular
-    </button>
-
-    <button class="btn btn-aux" style="grid-column: span 1;" onclick="openScanModal()">📷<span>Importar</span></button>
-    <button class="btn btn-aux" style="grid-column: span 2;" onclick="openExportModal()">📡<span>Código Offline</span></button>
+  <!-- 2. Category Badges (Pills) -->
+  <div class="category-row">
+    <div class="cat-pill" onclick="sendAction('feed')">
+      <div class="cat-box">🍖</div>
+      <div class="cat-label">Comer</div>
+    </div>
+    <div class="cat-pill" onclick="sendAction('play')">
+      <div class="cat-box">⚽</div>
+      <div class="cat-label">Brincar</div>
+    </div>
+    <div class="cat-pill" onclick="openRelayModal()">
+      <div class="cat-box">☁️</div>
+      <div class="cat-label">Nuvem</div>
+    </div>
+    <div class="cat-pill" onclick="toggleCarrier()">
+      <div class="cat-box">🚪</div>
+      <div class="cat-label">Sala PC</div>
+    </div>
+    <div class="cat-pill" onclick="openExportModal()">
+      <div class="cat-box">✨</div>
+      <div class="cat-label">QR Code</div>
+    </div>
   </div>
 
-  <div id="statusMsg" class="status-bar">Portal Wi-Fi Pronto</div>
+  <!-- 3. Section Title -->
+  <div class="section-title">Meu Companheiro</div>
 
-  <div style="margin-top: 16px; text-align: center;">
-    <a href="/download/bitmon.apk" download="bitmon.apk" style="display: inline-block; padding: 10px 18px; background: #00E5FF; color: #12161A; font-weight: bold; border-radius: 8px; text-decoration: none; font-size: 0.85rem; box-shadow: 0 4px 10px rgba(0, 229, 255, 0.3);">
+  <!-- 4. Hero Card (Pastel Sky Blue) -->
+  <div class="hero-card">
+    <div class="hero-left">
+      <div id="petName" class="hero-name">Carregando...</div>
+      <div id="petMeta" class="hero-meta">Nível 1 • CyberLizard</div>
+      
+      <div class="stat-bars">
+        <div class="stat-item">
+          <span>FOME</span>
+          <span id="petHunger">0%</span>
+        </div>
+        <div class="bar-container"><div id="hungerBar" class="bar-fill" style="width: 20%;"></div></div>
+
+        <div class="stat-item">
+          <span>ENERGIA</span>
+          <span id="petEnergy">100%</span>
+        </div>
+        <div class="bar-container"><div id="energyBar" class="bar-fill" style="width: 80%;"></div></div>
+
+        <div class="stat-item">
+          <span>FELIZ</span>
+          <span id="petHappy">100%</span>
+        </div>
+        <div class="bar-container"><div id="happyBar" class="bar-fill" style="width: 100%;"></div></div>
+      </div>
+
+      <div id="carrierBadge" class="hero-badge">CONECTADO AO PC 💻</div>
+    </div>
+
+    <div class="hero-right">
+      <img id="petSprite" class="pet-sprite" src="/api/render.png" alt="Bitmon Sprite">
+    </div>
+  </div>
+
+  <!-- Pagination Dots -->
+  <div class="carousel-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+
+  <!-- 5. Section Title -->
+  <div class="section-title">Serviços &amp; Conexões</div>
+
+  <!-- 6. 6 Pastel Service Cards Grid -->
+  <div class="services-grid">
+    <!-- Card 1: Feed (Pastel Blue) -->
+    <div class="service-card card-blue" onclick="sendAction('feed')">
+      <div class="card-icon">🍖</div>
+      <div class="card-title">Alimentar</div>
+      <div class="card-desc">-20% Fome e +XP</div>
+    </div>
+
+    <!-- Card 2: Play (Pastel Aqua) -->
+    <div class="service-card card-aqua" onclick="sendAction('play')">
+      <div class="card-icon">⚽</div>
+      <div class="card-title">Brincar</div>
+      <div class="card-desc">+25 XP e Felicidade</div>
+    </div>
+
+    <!-- Card 3: Sleep (Pastel Mint) -->
+    <div class="service-card card-mint" onclick="sendAction('sleep')">
+      <div class="card-icon">💤</div>
+      <div class="card-title">Descansar</div>
+      <div class="card-desc">Recarregar 100%</div>
+    </div>
+
+    <!-- Card 4: Cloud Trade (Pastel Pink) -->
+    <div class="service-card card-pink" onclick="openRelayModal()">
+      <div class="card-icon">☁️</div>
+      <div class="card-title">Troca Nuvem 4G</div>
+      <div class="card-desc">Código de 6 dígitos</div>
+    </div>
+
+    <!-- Card 5: Checkout / Relocate (Pastel Lime) -->
+    <div id="transferBtn" class="service-card card-lime" onclick="toggleCarrier()">
+      <div class="card-icon">🚀</div>
+      <div id="transferLabel" class="card-title">Embarcar Celular</div>
+      <div class="card-desc">Checkout / Checkin</div>
+    </div>
+
+    <!-- Card 6: QR Code / Beam (Pastel Lavender) -->
+    <div class="service-card card-lavender" onclick="openExportModal()">
+      <div class="card-icon">📷</div>
+      <div class="card-title">Código QR</div>
+      <div class="card-desc">Transferência Óptica</div>
+    </div>
+  </div>
+
+  <!-- 7. Operations Console Box -->
+  <div class="console-box">
+    <div class="console-header">⚡ Centro de Operações</div>
+    <div id="statusMsg" class="status-box">Portal Pronto</div>
+    <a href="/download/bitmon.apk" download="bitmon.apk" class="btn-apk">
       📱 Baixar App Nativo Android (.apk)
     </a>
   </div>
+
 </div>
 
-<!-- Modal Exportar Código Offline -->
+<!-- 8. Floating Bottom Navigation Bar (Pill) -->
+<div class="bottom-nav-pill">
+  <div class="nav-item active">🏠</div>
+  <div class="nav-item" onclick="openRelayModal()">☁️</div>
+  <div class="nav-item" onclick="openScanModal()">📷</div>
+</div>
+
+<!-- Modal Exportar / QR Code -->
 <div id="exportModal" class="modal-overlay">
   <div class="modal-box">
-    <h3 style="color:#10b981;">📡 Código do Bitmon</h3>
-    <p style="font-size:0.75rem; color:#9ca3af;">Copie para restaurar no PC via:<br><code style="color:#f59e0b;">./bitmon receive draco.bitmon</code></p>
-    <textarea id="exportB64" readonly></textarea>
-    <button class="btn btn-carrier" style="width:100%;" onclick="copyB64()">📋 Copiar Código</button>
-    <button class="btn" style="width:100%;" onclick="closeModal('exportModal')">Fechar</button>
+    <h3>📡 Código do Bitmon</h3>
+    <p>Copie para restaurar no terminal via:<br><code style="color:var(--accent-purple); font-weight:bold;">./bitmon receive draco.bitmon</code></p>
+    <textarea id="exportB64" readonly rows="3"></textarea>
+    <button class="btn-modal btn-modal-primary" onclick="copyB64()">📋 Copiar Código</button>
+    <button class="btn-modal btn-modal-cancel" onclick="closeModal('exportModal')">Fechar</button>
   </div>
 </div>
 
-<!-- Modal Importar Código Offline -->
+<!-- Modal Importar Câmera / QR Code -->
 <div id="scanModal" class="modal-overlay">
-  <div class="modal-box" style="max-width:320px;">
-    <h3 style="color:#3b82f6;">📷 Escanear Bitmon</h3>
-    <p style="font-size:0.75rem; color:#9ca3af;">Aponte para o QR Code na tela do computador:</p>
+  <div class="modal-box">
+    <h3>📷 Escanear Bitmon</h3>
+    <p>Aponte a câmera para o QR Code na tela:</p>
 
-    <div style="position:relative; width:250px; height:250px; border-radius:14px; overflow:hidden; border:2px solid #3b82f6; background:#000; margin:6px 0;">
+    <div style="position:relative; width:220px; height:220px; border-radius:18px; overflow:hidden; border:2px solid var(--accent-purple); background:#000;">
       <video id="scannerVideo" playsinline autoplay muted style="width:100%; height:100%; object-fit:cover;"></video>
-      <div style="position:absolute; top:25px; left:25px; right:25px; bottom:25px; border:2px dashed #10b981; border-radius:10px; pointer-events:none;"></div>
-      <div id="scanStatus" style="position:absolute; bottom:6px; left:0; right:0; font-size:0.75rem; color:#10b981; text-align:center; background:rgba(0,0,0,0.7); padding:3px;">Iniciando câmera...</div>
+      <div id="scanStatus" style="position:absolute; bottom:4px; left:0; right:0; font-size:0.7rem; color:#fff; background:rgba(0,0,0,0.6); padding:4px;">Iniciando...</div>
     </div>
 
-    <button id="togglePasteBtn" class="btn" style="font-size:0.75rem; padding:6px; width:100%;" onclick="togglePasteSection()">⌨️ Ou colar código / Base64</button>
-    <div id="pasteSection" style="display:none; width:100%; margin-top:6px;">
-      <textarea id="importB64" placeholder="Cole aqui o código ou bitmon://..." style="height:60px;"></textarea>
-      <button class="btn btn-carrier" style="width:100%; margin-top:4px;" onclick="importFromText()">📥 Carregar</button>
+    <button class="btn-modal btn-modal-cancel" style="font-size:0.75rem;" onclick="togglePasteSection()">⌨️ Ou colar código</button>
+    <div id="pasteSection" style="display:none; width:100%;">
+      <textarea id="importB64" placeholder="Cole o código aqui..." rows="2"></textarea>
+      <button class="btn-modal btn-modal-primary" style="margin-top:6px;" onclick="importFromText()">📥 Carregar</button>
     </div>
+    <button class="btn-modal btn-modal-cancel" onclick="closeModal('scanModal')">Fechar</button>
+  </div>
+</div>
 
-    <button class="btn" style="width:100%; margin-top:6px;" onclick="closeModal('scanModal')">Fechar</button>
+<!-- Modal Cloud Relay (Troca por Código 4G) -->
+<div id="relayModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>☁️ Troca por Código 4G</h3>
+    <p>Digite o código de 6 dígitos para resgatar:</p>
+    <input type="text" id="relayTradeCode" placeholder="Código (ex: 834-291)" maxlength="10">
+    <button class="btn-modal btn-modal-primary" onclick="claimFromRelayModal()">📥 Resgatar da Nuvem</button>
+    <button class="btn-modal btn-modal-cancel" onclick="closeModal('relayModal')">Fechar</button>
   </div>
 </div>
 
@@ -828,7 +1190,6 @@ const portalHTML = `<!DOCTYPE html>
 let currentPet = null;
 let isMobileCarrier = !!localStorage.getItem("bitmon_carrier");
 
-// CRC32 IEEE 802.3 nativo em JS para manipulação 100% autônoma dos 64 bytes
 function crc32(bytes) {
   let table = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
@@ -845,7 +1206,6 @@ function crc32(bytes) {
   return (crc ^ (-1)) >>> 0;
 }
 
-// Sincroniza os atributos JS de volta para a estrutura binária de 64 bytes
 function syncBinaryPayload(pet) {
   if (!pet || !pet.b64) return;
   try {
@@ -853,33 +1213,28 @@ function syncBinaryPayload(pet) {
     const buf = new Uint8Array(64);
     for (let i = 0; i < 64; i++) buf[i] = binStr.charCodeAt(i);
 
-    // Bytes 20..23: XP
     buf[20] = (pet.xp >>> 24) & 0xFF;
     buf[21] = (pet.xp >>> 16) & 0xFF;
     buf[22] = (pet.xp >>> 8) & 0xFF;
     buf[23] = pet.xp & 0xFF;
 
-    // Bytes 24..28: Level, Hunger, Energy, Happiness, Health
     buf[24] = pet.level & 0xFF;
     buf[25] = pet.hunger & 0xFF;
     buf[26] = pet.energy & 0xFF;
     buf[27] = pet.happiness & 0xFF;
-    buf[28] = 0; // HealthNormal
+    buf[28] = 0;
 
-    // Bytes 30..33: Generation
     buf[30] = (pet.generation >>> 24) & 0xFF;
     buf[31] = (pet.generation >>> 16) & 0xFF;
     buf[32] = (pet.generation >>> 8) & 0xFF;
     buf[33] = pet.generation & 0xFF;
 
-    // Bytes 46..49: LastCareTimestamp
     const nowSec = Math.floor(Date.now() / 1000);
     buf[46] = (nowSec >>> 24) & 0xFF;
     buf[47] = (nowSec >>> 16) & 0xFF;
     buf[48] = (nowSec >>> 8) & 0xFF;
     buf[49] = nowSec & 0xFF;
 
-    // CRC32 sobre os primeiros 60 bytes
     const sum = crc32(buf.subarray(0, 60));
     buf[60] = (sum >>> 24) & 0xFF;
     buf[61] = (sum >>> 16) & 0xFF;
@@ -896,57 +1251,70 @@ function syncBinaryPayload(pet) {
 
 function updateUI() {
   const badge = document.getElementById("carrierBadge");
-  const tBtn = document.getElementById("transferBtn");
+  const tLabel = document.getElementById("transferLabel");
 
   if (isMobileCarrier) {
-    const saved = JSON.parse(localStorage.getItem("bitmon_carrier") || "{}");
-    if (saved.name) currentPet = saved;
-    badge.innerText = "📱 HABITANDO O CELULAR (Em Viagem)";
-    badge.style.background = "#059669";
-    badge.style.color = "#ecfdf5";
-    tBtn.className = "btn btn-transfer btn-return";
-    tBtn.innerText = "🏠 Devolver ao PC";
-  } else if (currentPet && (currentPet.health === 3 || currentPet.health_status === "Em Viagem")) {
-    badge.innerText = "📦 AUSENTE EM OUTRA SALA (No Celular)";
-    badge.style.background = "#78350f";
-    badge.style.color = "#fef3c7";
-    tBtn.className = "btn btn-transfer btn-carrier";
-    tBtn.innerText = "⚠️ Em Viagem no Celular";
-    document.getElementById("statusMsg").innerText = "O monstro está ausente em outra sala. Devolva-o para poder interagir no PC.";
+    badge.innerText = "NA SALA CELULAR 📱 (OFFLINE)";
+    badge.style.background = "#FEF3C7";
+    badge.style.color = "#92400E";
+    if (tLabel) tLabel.innerText = "Devolver ao PC";
   } else {
-    badge.innerText = "💻 CONECTADO AO PC";
-    badge.style.background = "#142314";
-    badge.style.color = "#8ba888";
-    tBtn.className = "btn btn-transfer btn-carrier";
-    tBtn.innerText = "🚀 Embarcar no Celular";
+    badge.innerText = "NA SALA PC 💻 (PORTAL ATIVO)";
+    badge.style.background = "#E0F2FE";
+    badge.style.color = "#0369A1";
+    if (tLabel) tLabel.innerText = "Embarcar Celular";
   }
 
   if (!currentPet) return;
 
-  // Garante que o sprite seja exibido offline usando o data URI armazenado
+  document.getElementById("petName").innerText = currentPet.name;
+  document.getElementById("petMeta").innerText = "Nível " + currentPet.level + " • " + (currentPet.species_name || "Bitmon");
+  
+  document.getElementById("petHunger").innerText = currentPet.hunger + "%";
+  document.getElementById("hungerBar").style.width = Math.min(100, currentPet.hunger) + "%";
+
+  document.getElementById("petEnergy").innerText = currentPet.energy + "%";
+  document.getElementById("energyBar").style.width = Math.min(100, currentPet.energy) + "%";
+
+  document.getElementById("petHappy").innerText = currentPet.happiness + "%";
+  document.getElementById("happyBar").style.width = Math.min(100, currentPet.happiness) + "%";
+
   if (currentPet.sprite_data_uri) {
     document.getElementById("petSprite").src = currentPet.sprite_data_uri;
   }
+}
 
-  document.getElementById("petName").innerText = currentPet.name;
-  document.getElementById("petMeta").innerText = (currentPet.shape_name || "Pet") + " • " + (currentPet.element_name || "Neutro");
-  document.getElementById("petLvl").innerText = currentPet.level;
-  document.getElementById("petXp").innerText = currentPet.xp;
-  document.getElementById("petHunger").innerText = currentPet.hunger + "%";
-  document.getElementById("petEnergy").innerText = currentPet.energy + "%";
-  document.getElementById("petHappy").innerText = currentPet.happiness + "%";
-  document.getElementById("petGen").innerText = "GEN #" + currentPet.generation;
+async function fetchPet() {
+  if (isMobileCarrier) {
+    const raw = localStorage.getItem("bitmon_carrier");
+    if (raw) {
+      try {
+        currentPet = JSON.parse(raw);
+        updateUI();
+        document.getElementById("statusMsg").innerText = "Sessão Móvel Carregada (Offline)";
+        return;
+      } catch (e) {}
+    }
+  }
 
-  const xpProgress = Math.min(100, Math.floor((currentPet.xp % 100)));
-  document.getElementById("xpBar").style.width = xpProgress + "%";
+  try {
+    const res = await fetch("/api/bitmon");
+    if (!res.ok) throw new Error("Portal offline");
+    currentPet = await res.json();
+    updateUI();
+    document.getElementById("statusMsg").innerText = "Conectado ao PC • Dados Sincronizados";
+  } catch (err) {
+    document.getElementById("statusMsg").innerText = "Aguardando conexão com o PC...";
+  }
 }
 
 async function sendAction(act) {
+  if (!currentPet) return;
+
   if (isMobileCarrier) {
-    // Treino e progressão 100% offline no celular!
     if (act === "feed") {
       currentPet.hunger = Math.max(0, currentPet.hunger - 20);
-      currentPet.xp += 25;
+      currentPet.xp += 15;
     } else if (act === "play") {
       currentPet.happiness = Math.min(100, currentPet.happiness + 15);
       currentPet.energy = Math.max(0, currentPet.energy - 10);
@@ -957,18 +1325,15 @@ async function sendAction(act) {
     }
     currentPet.generation++;
 
-    // Verifica subida de nível
     if (currentPet.xp >= currentPet.level * 100) {
       currentPet.level++;
       alert("✨ SUBIU DE NÍVEL! " + currentPet.name + " agora é Nível " + currentPet.level + "! 🎉");
     }
 
-    // Atualiza bytes binários e recalcula CRC32
     syncBinaryPayload(currentPet);
-
     localStorage.setItem("bitmon_carrier", JSON.stringify(currentPet));
     updateUI();
-    document.getElementById("statusMsg").innerText = "Cuidado registrado offline com sucesso!";
+    document.getElementById("statusMsg").innerText = "Ação offline registrada com sucesso!";
     return;
   }
 
@@ -978,22 +1343,17 @@ async function sendAction(act) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: act })
     });
-    if (!res.ok) {
-      const txt = await res.text();
-      alert("Aviso: " + txt);
-      return;
-    }
+    if (!res.ok) throw new Error(await res.text());
     currentPet = await res.json();
     updateUI();
     document.getElementById("statusMsg").innerText = "Ação executada com sucesso!";
   } catch (err) {
-    alert("Falha de rede: " + err.message);
+    alert("Falha: " + err.message);
   }
 }
 
 async function toggleCarrier() {
   if (isMobileCarrier) {
-    // Retornar ao PC
     try {
       const res = await fetch("/api/checkin", {
         method: "POST",
@@ -1006,12 +1366,11 @@ async function toggleCarrier() {
       currentPet = await res.json();
       updateUI();
       document.getElementById("statusMsg").innerText = "✨ Devolvido com sucesso ao PC!";
-      alert("🎉 Bem-vindo de volta ao PC! O monstro retornou com todo o XP acumulado!");
+      alert("🎉 Bem-vindo de volta ao PC!");
     } catch (err) {
-      alert("Sem conexão direta com o PC. Use o botão '📡 Código Offline' para devolver via terminal: ./bitmon receive!");
+      alert("Sem conexão com o PC. Use o botão 'Código QR' para transferir via código offline.");
     }
   } else {
-    // Embarcar no celular
     try {
       const res = await fetch("/api/checkout", { method: "POST" });
       if (!res.ok) throw new Error(await res.text());
@@ -1020,8 +1379,8 @@ async function toggleCarrier() {
       isMobileCarrier = true;
       currentPet = traveler;
       updateUI();
-      document.getElementById("statusMsg").innerText = "🚀 Embarcado com sucesso no celular!";
-      alert("🚀 Embarque concluído! Seu Bitmon agora reside no celular. Você pode fechar o PC e cuidar dele na rua offline!");
+      document.getElementById("statusMsg").innerText = "🚀 Embarcado no celular com sucesso!";
+      alert("🚀 Embarque concluído! Seu Bitmon agora reside no celular.");
     } catch (err) {
       alert("Erro ao embarcar: " + err.message);
     }
@@ -1030,19 +1389,28 @@ async function toggleCarrier() {
 
 function openExportModal() {
   if (!currentPet || !currentPet.b64) {
-    alert("Nenhum Bitmon carregado no momento.");
+    alert("Nenhum Bitmon carregado.");
     return;
   }
   document.getElementById("exportB64").value = currentPet.b64;
   document.getElementById("exportModal").style.display = "flex";
 }
 
+function openRelayModal() {
+  document.getElementById("relayModal").style.display = "flex";
+}
+
 function copyB64() {
   const txt = document.getElementById("exportB64");
   txt.select();
   navigator.clipboard.writeText(txt.value).then(() => {
-    alert("Código copiado! No terminal do PC execute: ./bitmon receive draco.bitmon e cole o código.");
+    alert("Código copiado com sucesso!");
   });
+}
+
+function closeModal(id) {
+  if (id === "scanModal") stopCamera();
+  document.getElementById(id).style.display = "none";
 }
 
 let cameraStream = null;
@@ -1069,14 +1437,13 @@ async function startCamera() {
 
     if ('BarcodeDetector' in window) {
       const detector = new BarcodeDetector({ formats: ['qr_code'] });
-      status.innerText = "Mira ativa. Aponte para a tela!";
+      status.innerText = "Aponte para o QR Code!";
       cameraTimer = setInterval(async () => {
         try {
           const codes = await detector.detect(video);
           if (codes && codes.length > 0) {
             const raw = codes[0].rawValue;
             if (raw) {
-              if (navigator.vibrate) navigator.vibrate(100);
               closeModal("scanModal");
               processImportPayload(raw);
             }
@@ -1084,7 +1451,7 @@ async function startCamera() {
         } catch (e) {}
       }, 200);
     } else {
-      status.innerText = "Câmera ativa (Use Cole abaixo se não detectar)";
+      status.innerText = "Câmera ativa (Use 'colar código' se necessário)";
       document.getElementById("pasteSection").style.display = "block";
     }
   } catch (err) {
@@ -1094,26 +1461,13 @@ async function startCamera() {
 }
 
 function stopCamera() {
-  if (cameraTimer) {
-    clearInterval(cameraTimer);
-    cameraTimer = null;
-  }
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(t => t.stop());
-    cameraStream = null;
-  }
+  if (cameraTimer) { clearInterval(cameraTimer); cameraTimer = null; }
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
 }
 
 function togglePasteSection() {
   const sec = document.getElementById("pasteSection");
   sec.style.display = (sec.style.display === "none") ? "block" : "none";
-}
-
-function closeModal(id) {
-  if (id === "scanModal") {
-    stopCamera();
-  }
-  document.getElementById(id).style.display = "none";
 }
 
 function importFromText() {
@@ -1124,22 +1478,18 @@ function importFromText() {
 
 function processImportPayload(val) {
   let cleaned = val.trim();
-  // Trata prefixos de URL ou protocolo bitmon://
-  if (cleaned.includes("#b=")) {
-    cleaned = cleaned.split("#b=")[1];
-  } else if (cleaned.includes("?b=")) {
-    cleaned = cleaned.split("?b=")[1];
-  }
+  if (cleaned.includes("#b=")) cleaned = cleaned.split("#b=")[1];
+  else if (cleaned.includes("?b=")) cleaned = cleaned.split("?b=")[1];
   cleaned = cleaned.replace(/^bitmon:\/\//, "");
 
   try {
     const raw = atob(cleaned);
     if (raw.length !== 64) {
-      alert("Tamanho incorreto: o pacote Bitmon deve ter exatamente 64 bytes (lidos " + raw.length + ").");
+      alert("Tamanho incorreto: pacote de 64 bytes esperado.");
       return;
     }
     if (raw.charCodeAt(0) !== 0x42 || raw.charCodeAt(1) !== 0x4D) {
-      alert("Magic Bytes inválidos: não é um arquivo Bitmon legítimo.");
+      alert("Magic Bytes inválidos.");
       return;
     }
 
@@ -1149,60 +1499,53 @@ function processImportPayload(val) {
       name += raw.charAt(i);
     }
 
-    const xp = (raw.charCodeAt(20)<<24) | (raw.charCodeAt(21)<<16) | (raw.charCodeAt(22)<<8) | raw.charCodeAt(23);
-    const lvl = raw.charCodeAt(24);
-    const hunger = raw.charCodeAt(25);
-    const energy = raw.charCodeAt(26);
-    const happy = raw.charCodeAt(27);
-    const gen = (raw.charCodeAt(30)<<24) | (raw.charCodeAt(31)<<16) | (raw.charCodeAt(32)<<8) | raw.charCodeAt(33);
-
-    currentPet = {
-      name: name || "Bitmon",
-      level: lvl,
-      xp: xp >>> 0,
-      hunger: hunger,
-      energy: energy,
-      happiness: happy,
-      generation: gen >>> 0,
-      b64: cleaned,
-      shape_name: "Criatura",
-      element_name: "Importado"
+    const imported = {
+      name: name,
+      level: raw.charCodeAt(24),
+      hunger: raw.charCodeAt(25),
+      energy: raw.charCodeAt(26),
+      happiness: raw.charCodeAt(27),
+      health: raw.charCodeAt(28),
+      generation: 1,
+      xp: 0,
+      b64: cleaned
     };
 
-    localStorage.setItem("bitmon_carrier", JSON.stringify(currentPet));
+    localStorage.setItem("bitmon_carrier", JSON.stringify(imported));
     isMobileCarrier = true;
-    closeModal("scanModal");
+    currentPet = imported;
     updateUI();
-    alert("🎉 " + currentPet.name + " importado com sucesso via leitura óptica!");
-  } catch (err) {
-    alert("Falha ao processar código: " + err.message);
+    document.getElementById("statusMsg").innerText = "Bitmon " + name + " importado com sucesso!";
+    alert("🎉 " + name + " importado com sucesso!");
+  } catch (e) {
+    alert("Erro ao decodificar: " + e.message);
   }
 }
 
-async function loadBitmon() {
-  // Verifica se a URL contém payload anexado (#b= ou ?b=)
-  const hash = window.location.hash;
-  const search = window.location.search;
-  if (hash.includes("b=") || search.includes("b=")) {
-    processImportPayload(hash || search);
+async function claimFromRelayModal() {
+  const code = document.getElementById("relayTradeCode").value.trim().replace("-", "");
+  if (!code) {
+    alert("Digite o código de 6 dígitos.");
     return;
   }
 
   try {
-    const res = await fetch("/api/bitmon");
-    if (!res.ok) throw new Error("Offline");
+    const res = await fetch("http://127.0.0.1:8082/api/relay/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code })
+    });
+    if (!res.ok) throw new Error(await res.text());
     const data = await res.json();
-    currentPet = data;
-    updateUI();
+    closeModal("relayModal");
+    processImportPayload(data.b64);
   } catch (err) {
-    if (isMobileCarrier) {
-      updateUI();
-      document.getElementById("statusMsg").innerText = "Modo Portátil 100% Offline 📱";
-    } else {
-      document.getElementById("statusMsg").innerText = "Sem conexão com o PC (Use Importar Offline)";
-    }
+    alert("Falha no resgate do Relay: " + err.message);
   }
 }
+
+fetchPet();
+setInterval(fetchPet, 4000);
 </script>
 </body>
 </html>
