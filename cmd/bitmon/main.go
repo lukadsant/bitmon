@@ -18,6 +18,7 @@ import (
 	"bitmon/pkg/render"
 	"bitmon/pkg/render/digimon"
 	"bitmon/pkg/render/shapes"
+	"bitmon/pkg/relay"
 	"bitmon/pkg/translator"
 	"bitmon/pkg/transport"
 	"net/http"
@@ -790,6 +791,178 @@ func cmdLocate(args []string) {
 	fmt.Printf("  Download:    curl -s http://%s:%d/api/raw -o %s.bitmon\n\n", found.Address, found.HTTPPort, strings.ToLower(found.Target))
 }
 
+func cmdCloudDrop(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Uso: bitmon cloud-drop <arquivo.bitmon> [--server URL] [--ttl minutos]")
+		return
+	}
+
+	filePath := args[0]
+	serverURL := relay.DefaultRelayURL
+	ttlMin := 10
+
+	for i := 1; i < len(args); i++ {
+		if args[i] == "--server" && i+1 < len(args) {
+			serverURL = args[i+1]
+			i++
+		} else if args[i] == "--ttl" && i+1 < len(args) {
+			if v, err := strconv.Atoi(args[i+1]); err == nil && v > 0 {
+				ttlMin = v
+			}
+			i++
+		}
+	}
+
+	pet, err := transport.LoadFromFile(filePath)
+	if err != nil {
+		fmt.Printf("Erro ao carregar Bitmon: %v\n", err)
+		return
+	}
+
+	if pet.Health == bitmon.HealthInTransit {
+		fmt.Printf("❌ Atenção: O Bitmon '%s' já está em viagem (bloqueado localmente)!\n", pet.Name)
+		return
+	}
+
+	rawBytes, err := pet.Encode()
+	if err != nil {
+		fmt.Printf("Erro ao codificar Bitmon: %v\n", err)
+		return
+	}
+
+	client := relay.NewClient(serverURL)
+	fmt.Printf("☁️  Conectando ao Relay (%s)...\n", serverURL)
+
+	resp, err := client.Deposit(rawBytes, ttlMin)
+	if err != nil {
+		fmt.Printf("❌ Falha no depósito: %v\n", err)
+		return
+	}
+
+	// Trava o Bitmon local como HealthInTransit para evitar clonagem
+	pet.Health = bitmon.HealthInTransit
+	pet.Generation++
+	if err := transport.SaveToFile(filePath, pet); err != nil {
+		fmt.Printf("⚠️  Aviso: depósito realizado, mas erro ao atualizar status local: %v\n", err)
+	}
+
+	fmt.Println("\n🚀 Bitmon Depositado na Nuvem com Sucesso!")
+	fmt.Printf("  Criatura:    %s (Nível %d)\n", resp.PetName, resp.Level)
+	fmt.Printf("  🔑 CÓDIGO:   %s\n", resp.Code)
+	fmt.Printf("  🛡️  CancelKey: %s (guarde caso queira cancelar o depósito)\n", resp.CancelKey)
+	fmt.Printf("  ⏳ Validade:  %d minutos (até %s)\n", resp.ExpiresInSec/60, resp.ExpiresAt.Format("15:04:05"))
+	fmt.Println("\n💡 Passe o código acima para seu amigo ou use no app celular (mesmo no 4G)!")
+}
+
+func cmdCloudClaim(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Uso: bitmon cloud-claim <codigo> [arquivo_destino] [--server URL]")
+		return
+	}
+
+	code := args[0]
+	destPath := ""
+	serverURL := relay.DefaultRelayURL
+
+	for i := 1; i < len(args); i++ {
+		if args[i] == "--server" && i+1 < len(args) {
+			serverURL = args[i+1]
+			i++
+		} else if destPath == "" && !strings.HasPrefix(args[i], "--") {
+			destPath = args[i]
+		}
+	}
+
+	client := relay.NewClient(serverURL)
+	fmt.Printf("☁️  Resgatando Bitmon da Nuvem com código '%s' (%s)...\n", code, serverURL)
+
+	payload, pet, err := client.Claim(code)
+	if err != nil {
+		fmt.Printf("❌ Falha no resgate: %v\n", err)
+		return
+	}
+
+	if destPath == "" {
+		destPath = fmt.Sprintf("%s.bitmon", strings.ToLower(pet.Name))
+	}
+
+	// Garante status normal e incremento de geração no novo hospedeiro
+	pet.Health = bitmon.HealthNormal
+	pet.Generation++
+	if err := transport.SaveToFile(destPath, pet); err != nil {
+		fmt.Printf("❌ Erro ao salvar Bitmon no arquivo %s: %v\n", destPath, err)
+		return
+	}
+
+	fmt.Println("\n🎉 Bitmon Resgatado da Nuvem com Sucesso!")
+	fmt.Printf("  Nome:       %s\n", pet.Name)
+	fmt.Printf("  Espécie:    %s\n", pet.SpeciesName())
+	fmt.Printf("  Nível:      %d (XP: %d)\n", pet.Level, pet.XP)
+	fmt.Printf("  Tamanho:    %d bytes (CRC32 validado)\n", len(payload))
+	fmt.Printf("  Arquivo:    %s\n\n", destPath)
+}
+
+func cmdCloudCancel(args []string) {
+	if len(args) < 2 {
+		fmt.Println("Uso: bitmon cloud-cancel <codigo> <cancel_key> [arquivo_destino] [--server URL]")
+		return
+	}
+
+	code := args[0]
+	cancelKey := args[1]
+	destPath := ""
+	serverURL := relay.DefaultRelayURL
+
+	for i := 2; i < len(args); i++ {
+		if args[i] == "--server" && i+1 < len(args) {
+			serverURL = args[i+1]
+			i++
+		} else if destPath == "" && !strings.HasPrefix(args[i], "--") {
+			destPath = args[i]
+		}
+	}
+
+	client := relay.NewClient(serverURL)
+	fmt.Printf("☁️  Cancelando depósito '%s'...\n", code)
+
+	_, pet, err := client.Cancel(code, cancelKey)
+	if err != nil {
+		fmt.Printf("❌ Falha ao cancelar: %v\n", err)
+		return
+	}
+
+	if destPath == "" {
+		destPath = fmt.Sprintf("%s.bitmon", strings.ToLower(pet.Name))
+	}
+
+	pet.Health = bitmon.HealthNormal
+	if err := transport.SaveToFile(destPath, pet); err != nil {
+		fmt.Printf("❌ Erro ao salvar Bitmon cancelado: %v\n", err)
+		return
+	}
+
+	fmt.Printf("✅ Depósito cancelado! Monstrinho '%s' restaurado com sucesso em '%s'.\n", pet.Name, destPath)
+}
+
+func cmdRelayServer(args []string) {
+	port := 8082
+	if len(args) > 0 {
+		if p, err := strconv.Atoi(args[0]); err == nil && p > 0 {
+			port = p
+		}
+	}
+
+	server := relay.NewServer()
+	defer server.Close()
+
+	addr := fmt.Sprintf(":%d", port)
+	fmt.Printf("🚀 Bitmon Cloud Relay ativo na porta %d (%s)\n", port, addr)
+	fmt.Printf("📡 Pronto para intermediar trocas de jogadores em redes diferentes / 4G!\n")
+	if err := http.ListenAndServe(addr, server.Handler()); err != nil {
+		fmt.Printf("Erro no servidor relay: %v\n", err)
+	}
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		printBanner()
@@ -801,6 +974,10 @@ func main() {
 		fmt.Println("  bitmon portal <arquivo.bitmon> [porta]   Inicia Portal Web Local e QR Code para celular")
 		fmt.Println("  bitmon scan-lan                          Varre a rede local por nós e Bitmons ativos")
 		fmt.Println("  bitmon locate <nome_ou_id>               Pergunta na rede local onde está uma criatura")
+		fmt.Println("  bitmon cloud-drop <arquivo> [--server]   Deposita Bitmon na nuvem e gera código de troca")
+		fmt.Println("  bitmon cloud-claim <codigo> [destino]    Resgata Bitmon da nuvem pelo código (4G / Internet)")
+		fmt.Println("  bitmon cloud-cancel <cod> <key> [dest]   Cancela depósito e recupera o monstrinho")
+		fmt.Println("  bitmon relay [porta]                     Inicia servidor de relay local (padrão :8082)")
 		fmt.Println("  bitmon beam <arquivo.bitmon>             Exibe QR Code puro 100% offline dos 64 bytes")
 		fmt.Println("  bitmon receive <arquivo.bitmon> [b64]    Restaura no PC via código QR / Base64 do celular")
 		fmt.Println("  bitmon farm [diretorio]                  Modo Digi-Farm / Rancho Virtual com todos os Bitmons")
@@ -838,6 +1015,14 @@ func main() {
 		cmdScanLAN()
 	case "locate":
 		cmdLocate(args)
+	case "cloud-drop":
+		cmdCloudDrop(args)
+	case "cloud-claim":
+		cmdCloudClaim(args)
+	case "cloud-cancel":
+		cmdCloudCancel(args)
+	case "relay":
+		cmdRelayServer(args)
 	case "beam":
 		cmdBeam(args)
 	case "receive":

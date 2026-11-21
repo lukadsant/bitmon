@@ -198,6 +198,30 @@ Em vez de digitar IPs manualmente, os dispositivos na mesma rede (Ethernet $\lef
 ./bitmon locate Draco
 ```
 
+#### ☁️ Bitmon Cloud Relay: Trocas P2P entre Redes Diferentes e 4G/5G
+Quando dois jogadores **não estão na mesma rede local** (ex: PC no cabo de casa e Celular nos dados móveis 4G/5G, ou amigos em cidades diferentes), o Bitmon utiliza um **Servidor de Rendezvous / Relay** ultraleve. O remetente deposita o pet e gera um código amigável de 6 dígitos; o destinatário resgata pelo código com remoção atômica instantânea (sem chance de clonagem):
+
+```bash
+# 1. Iniciar o servidor de relay (na nuvem ou localmente para testes na porta 8082):
+./bitmon relay 8082
+# Ou via microserviço dedicado:
+go run ./cmd/relay 8082
+
+# 2. Jogador 1 (PC): Deposita o Bitmon na nuvem e recebe o código de resgate
+./bitmon cloud-drop draco.bitmon
+# Saída:
+# 🚀 Bitmon Depositado na Nuvem com Sucesso!
+#   🔑 CÓDIGO:   834-291
+#   🛡️ CancelKey: a9f8e2... (para resgatar de volta se desistir)
+#   ⏳ Validade:  10 minutos
+
+# 3. Jogador 2 (Celular no 4G ou outro PC): Resgata o Bitmon pelo código
+./bitmon cloud-claim 834-291 draco.bitmon
+
+# (Opcional) Cancelar depósito e recuperar o monstrinho antes do resgate:
+./bitmon cloud-cancel 834-291 a9f8e2... draco.bitmon
+```
+
 #### 📱 Cliente Nativo Android (Zero Sandbox de Navegador)
 Disponível em [`clients/android/`](clients/android/):
 - **UDP Broadcast:** Utiliza `DatagramSocket` e `WifiManager.MulticastLock` na porta `9999` para descobrir PCs e dispositivos na rede local mesmo quando navegadores móveis bloqueiam sockets de rede.
