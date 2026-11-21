@@ -182,3 +182,58 @@ func TestScanLAN_FiltersNonAnnounceDatagrams(t *testing.T) {
 	}
 }
 
+func TestBeacon_MulticastDiscovery(t *testing.T) {
+	testPort := 19998
+	b := NewBeacon("MulticastNode", 8081, func() []string {
+		return []string{"Draco"}
+	})
+
+	if err := b.Start(testPort); err != nil {
+		t.Fatalf("Failed to start beacon: %v", err)
+	}
+	defer b.Stop()
+
+	// Dial multicast address
+	mcastAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", DefaultMulticastIPv4, testPort))
+	if err != nil {
+		t.Fatalf("ResolveUDPAddr failed: %v", err)
+	}
+
+	laddr, _ := net.ResolveUDPAddr("udp", ":0")
+	clientConn, err := net.ListenUDP("udp", laddr)
+	if err != nil {
+		t.Fatalf("ListenUDP failed: %v", err)
+	}
+	defer clientConn.Close()
+
+	// Send DISCOVER via Multicast
+	req := DiscoveryMessage{Type: MsgDiscover}
+	reqData, _ := json.Marshal(req)
+	_, err = clientConn.WriteToUDP(reqData, mcastAddr)
+	if err != nil {
+		t.Fatalf("WriteToUDP multicast failed: %v", err)
+	}
+
+	// Expect ANNOUNCE reply
+	buf := make([]byte, 1024)
+	clientConn.SetReadDeadline(time.Now().Add(1 * time.Second))
+	n, _, err := clientConn.ReadFromUDP(buf)
+	if err != nil {
+		t.Fatalf("ReadFromUDP failed: %v", err)
+	}
+
+	var resp DiscoveryMessage
+	if err := json.Unmarshal(buf[:n], &resp); err != nil {
+		t.Fatalf("Unmarshal failed: %v", err)
+	}
+
+	if resp.Type != MsgAnnounce || resp.NodeID != "MulticastNode" {
+		t.Errorf("Unexpected reply from multicast discover: %+v", resp)
+	}
+}
+
+
+
+
+
+

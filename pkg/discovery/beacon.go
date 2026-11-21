@@ -35,6 +35,8 @@ func NewBeacon(nodeID string, httpPort int, bitmonProvider func() []string) *Bea
 }
 
 // Start begins listening on the specified UDP port.
+// It joins the multicast group (DefaultMulticastIPv4) while simultaneously
+// receiving unicast and broadcast datagrams on that port.
 func (b *Beacon) Start(port int) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -43,15 +45,25 @@ func (b *Beacon) Start(port int) error {
 		return nil
 	}
 
-	addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("0.0.0.0:%d", port))
-	if err != nil {
-		return err
+	mcastAddr := &net.UDPAddr{
+		IP:   net.ParseIP(DefaultMulticastIPv4),
+		Port: port,
 	}
 
-	conn, err := net.ListenUDP("udp", addr)
+	// Try multicast socket first (receives Multicast + Broadcast + Unicast on Linux/Windows)
+	conn, err := net.ListenMulticastUDP("udp4", nil, mcastAddr)
 	if err != nil {
-		return err
+		// Fallback to standard UDP listener
+		addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("0.0.0.0:%d", port))
+		if err != nil {
+			return err
+		}
+		conn, err = net.ListenUDP("udp", addr)
+		if err != nil {
+			return err
+		}
 	}
+
 	b.conn = conn
 	b.running = true
 	b.stopChan = make(chan struct{})
@@ -156,11 +168,19 @@ func (b *Beacon) handleWhoHas(remoteAddr *net.UDPAddr, target string) {
 }
 
 func broadcastDatagram(conn *net.UDPConn, data []byte, broadcastPort int) {
+	// 1. Broadcast global limitado (255.255.255.255)
 	bcastAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("255.255.255.255:%d", broadcastPort))
 	if err == nil {
 		conn.WriteToUDP(data, bcastAddr)
 	}
 
+	// 2. Multicast IPv4 (239.255.42.99)
+	mcastAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", DefaultMulticastIPv4, broadcastPort))
+	if err == nil {
+		conn.WriteToUDP(data, mcastAddr)
+	}
+
+	// 3. Broadcasts direcionados por interface de rede
 	ifaces, _ := net.Interfaces()
 	for _, iface := range ifaces {
 		if (iface.Flags&net.FlagUp) == 0 || (iface.Flags&net.FlagBroadcast) == 0 {

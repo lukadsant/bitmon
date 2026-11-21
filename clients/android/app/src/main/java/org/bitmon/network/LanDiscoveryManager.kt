@@ -15,16 +15,25 @@ class LanDiscoveryManager(private val context: Context) {
 
     companion object {
         const val DISCOVERY_PORT = 9999
+        const val MULTICAST_IPV4 = "239.255.42.99"
     }
 
     private val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
 
     private fun broadcastPacket(socket: DatagramSocket, data: ByteArray, port: Int) {
+        // 1. Broadcast global IPv4 (255.255.255.255)
         try {
             val globalBcast = InetAddress.getByName("255.255.255.255")
             socket.send(DatagramPacket(data, data.size, globalBcast, port))
         } catch (_: Exception) {}
 
+        // 2. Multicast IPv4 (239.255.42.99 - contorna bloqueios de AP Isolation)
+        try {
+            val mcastAddr = InetAddress.getByName(MULTICAST_IPV4)
+            socket.send(DatagramPacket(data, data.size, mcastAddr, port))
+        } catch (_: Exception) {}
+
+        // 3. Broadcasts direcionados por interface de rede
         try {
             val interfaces = java.net.NetworkInterface.getNetworkInterfaces()
             while (interfaces.hasMoreElements()) {

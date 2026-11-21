@@ -2,6 +2,8 @@ package discovery
 
 const (
 	DefaultDiscoveryPort = 9999
+	DefaultMulticastIPv4 = "239.255.42.99"
+	DefaultMulticastIPv6 = "ff02::4299"
 
 	MsgDiscover = "DISCOVER"
 	MsgAnnounce = "ANNOUNCE"
