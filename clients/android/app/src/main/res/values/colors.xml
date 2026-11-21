@@ -57,6 +57,15 @@
     <color name="flask_border">#D2D8E4</color>
     <color name="flask_bg">#F4F6FA</color>
     
+    <!-- Farm Nature Mode Palette (mobiledeisignfarm.jpg) -->
+    <color name="farm_grass_light">#7BD776</color>
+    <color name="farm_grass_dark">#42B355</color>
+    <color name="farm_grass_grid">#56C26A</color>
+    <color name="farm_border_foliage">#257A38</color>
+    <color name="farm_card_bg">#FFFFFF</color>
+    <color name="farm_card_border">#E2E8F0</color>
+    <color name="farm_hud_bg">#CC1B4323</color>
+    
     <!-- Navigation -->
     <color name="nav_bg">#F4F5F8</color>
     <color name="nav_active">#7B61FF</color>

@@ -764,6 +764,23 @@ const portalHTML = `<!DOCTYPE html>
     overflow: hidden;
     box-shadow: 0 10px 24px rgba(188, 227, 253, 0.5);
     margin-bottom: 6px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hero-card.habitat-playground:active {
+    transform: scale(0.98);
+  }
+  .habitat-hint-badge {
+    position: absolute;
+    top: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #0C3B5E;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 12px;
+    z-index: 5;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
   .habitat-floor {
     position: absolute;
@@ -1030,6 +1047,147 @@ const portalHTML = `<!DOCTYPE html>
     background: #F1F3F9;
     color: var(--text-secondary);
   }
+
+  /* 7. IMMERSIVE FARM NATURE VIEW (mobiledeisignfarm.jpg) */
+  #farmView {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 100;
+    background: linear-gradient(180deg, #7BD776 0%, #42B355 100%);
+    background-image: 
+      radial-gradient(#56C26A 16%, transparent 17%),
+      linear-gradient(180deg, #7BD776 0%, #42B355 100%);
+    background-size: 28px 28px, 100% 100%;
+    border: 10px solid #257A38;
+    box-sizing: border-box;
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .farm-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    z-index: 10;
+  }
+  .btn-exit-farm {
+    background: rgba(255, 255, 255, 0.95);
+    color: #1B4323;
+    border: 2px solid #257A38;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 8px 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: transform 0.15s ease;
+  }
+  .btn-exit-farm:active {
+    transform: scale(0.95);
+  }
+  .farm-title-badge {
+    background: #1B4323;
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .farm-pasture {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nature-prop {
+    position: absolute;
+    user-select: none;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+  }
+  .prop-tl { top: 30px; left: 30px; font-size: 1.8rem; }
+  .prop-tr { top: 50px; right: 35px; font-size: 1.8rem; }
+  .prop-log { top: 90px; font-size: 3.2rem; }
+  .prop-bl { bottom: 40px; left: 45px; font-size: 1.6rem; }
+  .prop-br { bottom: 50px; right: 40px; font-size: 1.6rem; }
+
+  .farm-sprite {
+    width: 110px;
+    height: 110px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 12px 20px rgba(27, 67, 35, 0.45));
+    z-index: 5;
+    position: relative;
+    animation: farmWanderLarge 7s ease-in-out infinite alternate;
+  }
+  @keyframes farmWanderLarge {
+    0% { transform: translate(-100px, 35px) scaleX(1); }
+    25% { transform: translate(-30px, -50px) scaleX(1); }
+    48% { transform: translate(50px, 20px) scaleX(1); }
+    52% { transform: translate(50px, 20px) scaleX(-1); }
+    75% { transform: translate(110px, -35px) scaleX(-1); }
+    100% { transform: translate(-20px, 45px) scaleX(-1); }
+  }
+
+  .farm-reaction {
+    position: absolute;
+    font-size: 2.4rem;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(0);
+    transition: transform 1s ease-out, opacity 1s ease-out;
+  }
+
+  /* Bottom Card Fan Deck (from mobiledeisignfarm.jpg) */
+  .farm-dock {
+    background: rgba(27, 67, 35, 0.9);
+    backdrop-filter: blur(8px);
+    border-top: 2px solid rgba(255, 255, 255, 0.25);
+    padding: 12px 10px 24px 10px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    z-index: 10;
+  }
+  .farm-action-card {
+    flex: 1;
+    max-width: 90px;
+    background: #FFFFFF;
+    border: 2px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+    transition: transform 0.15s ease;
+    user-select: none;
+  }
+  .farm-action-card:active {
+    transform: scale(0.92) translateY(-4px);
+  }
+  .farm-card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 2px;
+  }
+  .farm-card-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #1E2022;
+  }
+  .farm-card-desc {
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #72777A;
+    margin-top: 1px;
+  }
 </style>
 </head>
 <body>
@@ -1095,7 +1253,8 @@ const portalHTML = `<!DOCTYPE html>
   </div>
 
   <!-- 4. Hero Card: Habitat Playground (~230px, Open Canvas, Roaming Creature) -->
-  <div class="hero-card habitat-playground">
+  <div class="hero-card habitat-playground" onclick="openFarmMode()" title="Toque para navegar pela Fazenda de Bitmon!">
+    <div class="habitat-hint-badge">🌿 Toque para abrir a Fazenda</div>
     <div class="habitat-floor"></div>
     <img id="petSprite" class="pet-sprite wandering-sprite" src="/api/render.png" alt="Bitmon Sprite">
   </div>
@@ -1171,6 +1330,61 @@ const portalHTML = `<!DOCTYPE html>
   <div class="nav-item active">🏠</div>
   <div class="nav-item" onclick="openRelayModal()">☁️</div>
   <div class="nav-item" onclick="openScanModal()">📷</div>
+</div>
+
+<!-- 9. IMMERSIVE FARM NATURE VIEW (mobiledeisignfarm.jpg) -->
+<div id="farmView">
+  <!-- Top Bar: Back to Carrier & Title Badge -->
+  <div class="farm-top-bar">
+    <button class="btn-exit-farm" onclick="closeFarmMode()">🔙 Voltar ao Painel</button>
+    <div id="farmTitleBadge" class="farm-title-badge">🐾 Sparky • Fazenda</div>
+  </div>
+
+  <!-- Open Top-Down Nature Pasture -->
+  <div class="farm-pasture">
+    <div class="nature-prop prop-tl">🍀 🌸<br>🌿</div>
+    <div class="nature-prop prop-tr">🍄 🍀<br>🌼</div>
+    <div class="nature-prop prop-log">🪵</div>
+    <div class="nature-prop prop-bl">🌸 🌿</div>
+    <div class="nature-prop prop-br">🍀 🍄</div>
+
+    <!-- Floating Reaction Emoji -->
+    <div id="farmReaction" class="farm-reaction">💖</div>
+
+    <!-- Roaming Pet Sprite in Field -->
+    <img id="farmSprite" class="farm-sprite" src="/api/render.png" alt="Bitmon Sprite">
+  </div>
+
+  <!-- Bottom Action Card Deck (from mobiledeisignfarm.jpg) -->
+  <div class="farm-dock">
+    <!-- Card 1: Feed -->
+    <div class="farm-action-card" onclick="farmAction('feed', '🍖😋')">
+      <div class="farm-card-icon">🍖</div>
+      <div class="farm-card-title">Alimentar</div>
+      <div class="farm-card-desc">-20% Fome</div>
+    </div>
+
+    <!-- Card 2: Play -->
+    <div class="farm-action-card" onclick="farmAction('play', '⚽🎉')">
+      <div class="farm-card-icon">⚽</div>
+      <div class="farm-card-title">Brincar</div>
+      <div class="farm-card-desc">+25 XP</div>
+    </div>
+
+    <!-- Card 3: Rest -->
+    <div class="farm-action-card" onclick="farmAction('sleep', '💤✨')">
+      <div class="farm-card-icon">💤</div>
+      <div class="farm-card-title">Descansar</div>
+      <div class="farm-card-desc">100% Energia</div>
+    </div>
+
+    <!-- Card 4: Pet -->
+    <div class="farm-action-card" onclick="farmAction('pet', '💖🥰')">
+      <div class="farm-card-icon">💖</div>
+      <div class="farm-card-title">Carinho</div>
+      <div class="farm-card-desc">+Feliz</div>
+    </div>
+  </div>
 </div>
 
 <!-- Modal Exportar / QR Code -->
@@ -1341,8 +1555,67 @@ function updateUI() {
   if (currentPet.sprite_data_uri) {
     const sImg = document.getElementById("petSprite");
     if (sImg) sImg.src = currentPet.sprite_data_uri;
+    const fImg = document.getElementById("farmSprite");
+    if (fImg) fImg.src = currentPet.sprite_data_uri;
+  }
+
+  const fBadge = document.getElementById("farmTitleBadge");
+  if (fBadge) fBadge.innerText = "🐾 " + currentPet.name + " • Fazenda";
+}
+
+function openFarmMode() {
+  if (!currentPet) {
+    alert("Nenhum Bitmon carregado no momento!");
+    return;
+  }
+  const fView = document.getElementById("farmView");
+  if (fView) {
+    fView.style.display = "flex";
   }
 }
+
+function closeFarmMode() {
+  const fView = document.getElementById("farmView");
+  if (fView) {
+    fView.style.display = "none";
+  }
+}
+
+function showFarmReaction(emoji) {
+  const r = document.getElementById("farmReaction");
+  if (!r) return;
+  r.innerText = emoji;
+  r.style.opacity = "1";
+  r.style.transform = "translateY(-40px) scale(1.2)";
+  setTimeout(() => {
+    r.style.opacity = "0";
+    r.style.transform = "translateY(-80px) scale(0.8)";
+  }, 1000);
+}
+
+function farmAction(act, emoji) {
+  showFarmReaction(emoji);
+  if (act === "pet") {
+    if (isMobileCarrier && currentPet) {
+      currentPet.happiness = Math.min(100, (currentPet.happiness || 0) + 20);
+      currentPet.xp = (currentPet.xp || 0) + 20;
+      currentPet.generation = (currentPet.generation || 1) + 1;
+      syncBinaryPayload(currentPet);
+      localStorage.setItem("bitmon_carrier", JSON.stringify(currentPet));
+      updateUI();
+    } else {
+      sendAction("play");
+    }
+  } else {
+    sendAction(act);
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeFarmMode();
+  }
+});
 
 async function fetchPet() {
   if (isMobileCarrier) {

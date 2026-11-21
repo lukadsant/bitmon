@@ -26,6 +26,9 @@ class MainActivity : Activity() {
     private val scope = CoroutineScope(Dispatchers.Main + Job())
     private lateinit var discoveryManager: LanDiscoveryManager
 
+    private lateinit var carrierViewLayout: View
+    private lateinit var farmViewLayout: View
+
     private lateinit var petNameText: TextView
     private lateinit var petLevelText: TextView
     private lateinit var petHabitatStatusBadge: TextView
@@ -53,16 +56,30 @@ class MainActivity : Activity() {
     private lateinit var btnClaimRelay: Button
     private lateinit var btnDepositRelay: Button
 
+    // Farm Mode Views (mobiledeisignfarm.jpg)
+    private lateinit var btnExitFarm: Button
+    private lateinit var farmPetAvatar: TextView
+    private lateinit var farmPetNameBadge: TextView
+    private lateinit var farmReactionEmoji: TextView
+    private lateinit var btnFarmFeed: View
+    private lateinit var btnFarmPlay: View
+    private lateinit var btnFarmRest: View
+    private lateinit var btnFarmPet: View
+
     private var activeBitmon: Bitmon? = null
     private var lastHostIp: String? = null
     private var lastHostPort: Int = 8081
     private var roamAnimatorSet: AnimatorSet? = null
+    private var farmRoamAnimatorSet: AnimatorSet? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         discoveryManager = LanDiscoveryManager(this)
+
+        carrierViewLayout = findViewById(R.id.carrierViewLayout)
+        farmViewLayout = findViewById(R.id.farmViewLayout)
 
         petNameText = findViewById(R.id.petNameText)
         petLevelText = findViewById(R.id.petLevelText)
@@ -92,6 +109,45 @@ class MainActivity : Activity() {
         btnDepositRelay = findViewById(R.id.btnDepositRelay)
 
         val btnLocate = findViewById<Button>(R.id.btnLocate)
+        val heroCard = findViewById<View>(R.id.heroCard)
+
+        // Farm Views (Top-Down Nature Meadow)
+        btnExitFarm = findViewById(R.id.btnExitFarm)
+        farmPetAvatar = findViewById(R.id.farmPetAvatar)
+        farmPetNameBadge = findViewById(R.id.farmPetNameBadge)
+        farmReactionEmoji = findViewById(R.id.farmReactionEmoji)
+        btnFarmFeed = findViewById(R.id.btnFarmFeed)
+        btnFarmPlay = findViewById(R.id.btnFarmPlay)
+        btnFarmRest = findViewById(R.id.btnFarmRest)
+        btnFarmPet = findViewById(R.id.btnFarmPet)
+
+        // Ao clicar no card do Bitmon (Habitat), transiciona para o Modo Fazenda!
+        heroCard.setOnClickListener {
+            openFarmMode()
+        }
+
+        btnExitFarm.setOnClickListener {
+            closeFarmMode()
+        }
+
+        btnFarmFeed.setOnClickListener {
+            feedActiveBitmon()
+            showFarmReaction("🍖😋")
+        }
+
+        btnFarmPlay.setOnClickListener {
+            playActiveBitmon()
+            showFarmReaction("⚽🎉")
+        }
+
+        btnFarmRest.setOnClickListener {
+            restActiveBitmon()
+            showFarmReaction("💤✨")
+        }
+
+        btnFarmPet.setOnClickListener {
+            petActiveBitmon()
+        }
 
         // Inicializa o estado da sala celular a partir do armazenamento local
         initLocalRoomState()
@@ -160,6 +216,97 @@ class MainActivity : Activity() {
         performLanScan()
     }
 
+    private fun openFarmMode() {
+        val mon = activeBitmon
+        if (mon == null) {
+            Toast.makeText(this, "Traga um Bitmon para passear na fazenda primeiro!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        farmPetNameBadge.text = "🐾 ${mon.name} • Fazenda"
+        farmPetAvatar.text = petAvatarEmoji.text
+        carrierViewLayout.visibility = View.GONE
+        farmViewLayout.visibility = View.VISIBLE
+        startFarmRoamingAnimation()
+        Toast.makeText(this, "🌿 Bem-vindo à Fazenda Bitmon!", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun closeFarmMode() {
+        stopFarmRoamingAnimation()
+        farmViewLayout.visibility = View.GONE
+        carrierViewLayout.visibility = View.VISIBLE
+        updatePetDisplay()
+    }
+
+    private fun startFarmRoamingAnimation() {
+        farmRoamAnimatorSet?.cancel()
+
+        // Ampla movimentação no campo aberto da fazenda (top-down)
+        val animX = ObjectAnimator.ofFloat(farmPetAvatar, "translationX", -110f, 110f).apply {
+            duration = 4400
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+
+        val animY = ObjectAnimator.ofFloat(farmPetAvatar, "translationY", -65f, 65f).apply {
+            duration = 3200
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+
+        val animScale = ObjectAnimator.ofFloat(farmPetAvatar, "scaleX", 1f, -1f).apply {
+            duration = 4400
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ObjectAnimator.INFINITE
+        }
+
+        farmRoamAnimatorSet = AnimatorSet().apply {
+            playTogether(animX, animY, animScale)
+            start()
+        }
+    }
+
+    private fun stopFarmRoamingAnimation() {
+        farmRoamAnimatorSet?.cancel()
+        farmRoamAnimatorSet = null
+    }
+
+    private fun showFarmReaction(emoji: String) {
+        farmReactionEmoji.text = emoji
+        farmReactionEmoji.visibility = View.VISIBLE
+        farmReactionEmoji.alpha = 1f
+        farmReactionEmoji.translationY = farmPetAvatar.translationY - 30f
+        farmReactionEmoji.translationX = farmPetAvatar.translationX
+
+        farmReactionEmoji.animate()
+            .translationYBy(-60f)
+            .alpha(0f)
+            .setDuration(1200)
+            .withEndAction {
+                farmReactionEmoji.visibility = View.INVISIBLE
+            }
+            .start()
+    }
+
+    private fun petActiveBitmon() {
+        val mon = activeBitmon ?: return
+        val newHappy = (mon.happiness + 20).coerceAtMost(100)
+        val newXp = mon.xp + 20
+        val updated = mon.copy(
+            happiness = newHappy,
+            xp = newXp,
+            generation = mon.generation + 1,
+            lastCareTimestamp = System.currentTimeMillis() / 1000
+        )
+        activeBitmon = updated
+        BitmonStorage.saveCarrier(filesDir, updated)
+        updatePetDisplay()
+        showFarmReaction("💖🥰")
+        Toast.makeText(this, "💖 Fez carinho em ${mon.name}! (+Feliz)", Toast.LENGTH_SHORT).show()
+    }
+
     private fun initLocalRoomState() {
         val stored = BitmonStorage.loadCarrier(filesDir)
         if (stored != null) {
@@ -177,6 +324,11 @@ class MainActivity : Activity() {
 
     private fun showEmptyRoomDisplay() {
         stopHabitatRoamingAnimation()
+        stopFarmRoamingAnimation()
+        if (farmViewLayout.visibility == View.VISIBLE) {
+            closeFarmMode()
+        }
+
         petNameText.text = "[Sala Vazia]"
         petLevelText.text = " • Sem Bitmon"
         petHabitatStatusBadge.text = "Aguardando"
@@ -507,6 +659,8 @@ class MainActivity : Activity() {
             else -> "👾"
         }
         petAvatarEmoji.text = emoji
+        farmPetAvatar.text = emoji
+        farmPetNameBadge.text = "🐾 ${mon.name} • Fazenda"
 
         updateLiquidGauges(mon)
         startHabitatRoamingAnimation()
@@ -580,8 +734,18 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (farmViewLayout.visibility == View.VISIBLE) {
+            closeFarmMode()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         stopHabitatRoamingAnimation()
+        stopFarmRoamingAnimation()
     }
 }
