@@ -1,117 +1,117 @@
-# 🌉 Guia de Interoperabilidade e Conversores Bidirecionais
+# 🌉 Interoperability & Bidirectional Converters Guide
 
-O **Protocolo Bitmon** foi desenhado para atuar como o **"Esperanto das Criaturas Digitais"** — um formato aberto e universal capaz de intermediar a passagem de monstros entre diferentes motores de jogos, consoles e mídias físicas.
+The **Bitmon Protocol** was designed to act as the **"Esperanto of Digital Creatures"** — an open, universal interchange format capable of carrying monsters across different game engines, consoles, and physical media.
 
-Este documento detalha como desenvolvedores podem construir **Conversores (Bridges)** entre o ecossistema Bitmon e outros jogos (Pokémon, Digimon, Tamagotchi, Chao Garden, etc.), preservando os dados originais sem perdas (*Lossless Roundtrip*), além de explicar as diferenças fundamentais entre jogos locais e MMOs com servidores centrais.
-
----
-
-## 1. O Desafio da Conversão de Mão Dupla (Roundtrip)
-
-Um arquivo `.bitmon` possui exatamente **64 bytes**, contendo o núcleo biológico e de status da criatura.
-
-No entanto, jogos complexos armazenam atributos muito específicos que não fazem parte do padrão universal:
-- **Pokémon (Gen 3 .pk3):** 100 bytes (4 golpes específicos, Pokébola de captura, Trainer ID, Secret ID, Ribbons de concurso).
-- **Digimon World (PS1):** Valores de disciplina, cansaço acumulado, número de erros de cuidados.
-- **Sonic Adventure (Chao .vms):** Gráficos de transformação para Hero/Dark Chao.
-
-Se você simplesmente convertesse esses 100~200 bytes para 64 bytes e descartasse o resto, o retorno ao jogo original seria imperfeito (*lossy*). 
-
-Para resolver isso de forma elegante, o Protocolo Bitmon define **duas estratégias de preservação de dados**:
+This guide explains how developers can build **Bidirectional Converters (Bridges)** between Bitmon and other games (Pokémon, Digimon, Tamagotchi, Sonic Adventure Chao Garden, etc.) without losing game-specific data (*Lossless Roundtrip*), as well as the architectural distinction between local/offline games and central-server MMOs.
 
 ---
 
-## 2. As Duas Estratégias de Preservação Sem Perdas
+## 1. The Roundtrip Challenge
+
+A `.bitmon` file is exactly **64 bytes**, holding a creature's universal biological core and vital stats.
+
+Complex games, however, store title-specific metadata that does not belong in a universal 64-byte core:
+- **Pokémon (Gen 3 `.pk3`):** 100 bytes (4 specific moves, Poké Ball type, Trainer ID, Secret ID, Contest Ribbons).
+- **Digimon World (PS1):** Discipline gauges, accumulated fatigue, care mistakes.
+- **Sonic Adventure (Chao `.vms`):** Alignment vectors for Hero/Dark Chao transformations.
+
+Naively compressing 100–200 bytes down to 64 bytes and discarding the rest would make returning to the original game lossy.
+
+To solve this cleanly, the Bitmon Protocol defines **two lossless data-preservation strategies**:
+
+---
+
+## 2. Two Lossless Roundtrip Strategies
 
 ```mermaid
 flowchart TD
-    subgraph JogoOrigem["Jogo de Origem (Ex: Pokémon FireRed .sav)"]
-        SaveOriginal["Dados Nativos Completos (100 bytes)<br/>Golpes, ID do Treinador, Pokébola, Ribbons"]
+    subgraph OriginGame["Origin Game (e.g., Pokémon FireRed .sav)"]
+        NativeSave["Full Native Save Data (100 bytes)<br/>Moves, Trainer ID, Poké Ball, Ribbons"]
     end
 
-    subgraph Bridge["Conversor Bidirecional"]
-        Extractor["Extrator / Injetor"]
+    subgraph Bridge["Bidirectional Converter"]
+        Extractor["Extractor / Injector"]
     end
 
-    subgraph MidiaFisica["Mídia Física (Tag RFID / Pendrive)"]
-        Bloco0["Bloco 0 (Bytes 0..63):<br/>Bitmon Core Universal (64 bytes)"]
-        Bloco1["Bloco 1 (Bytes 64..200):<br/>Payload Nativo Preservado"]
+    subgraph PhysicalMedia["Physical Media (RFID Tag / USB Drive)"]
+        Block0["Block 0 (Bytes 0..63):<br/>Universal Bitmon Core (64 bytes)"]
+        Block1["Block 1 (Bytes 64..200):<br/>Preserved Native Payload"]
     end
 
-    SaveOriginal -->|"1. Exporta para Tag"| Extractor
-    Extractor --> Bloco0 & Bloco1
-    
-    Bloco0 -->|"2. Viaja no mundo real, treina, ganha XP"| Bloco0
-    
-    Bloco0 & Bloco1 -->|"3. Importa de volta"| Extractor
-    Extractor -->|"Aplica novo Nível/XP mantendo golpes originais"| SaveOriginal
+    NativeSave -->|"1. Export to Tag"| Extractor
+    Extractor --> Block0 & Block1
+
+    Block0 -->|"2. Travels in the real world, trains, gains XP"| Block0
+
+    Block0 & Block1 -->|"3. Import back"| Extractor
+    Extractor -->|"Applies new Level/XP while preserving original moves"| NativeSave
 ```
 
-### Estratégia 1: Payload Estendido na Tag RFID (100% Offline e Físico)
-A maioria das tags RFID/NFC comerciais (como a **NTAG215** ou **Mifare Classic 1K**) possui entre **504 e 1024 bytes** de memória regravável:
-- **Bloco 0 (Bytes 0 a 63):** O **Bitmon Core oficial de 64 bytes**. Qualquer dispositivo compatível (terminal, chaveiro com ESP32, leitor de mesa) lê esses 64 bytes para você alimentar, brincar e lutar com seu monstro na rua.
-- **Bloco 1 (Bytes 64 em diante):** A **"Bagagem Nativa" do jogo de origem** (os 100 bytes intocados do Pokémon ou do Tamagotchi).
+### Strategy 1: Extended Payload on RFID/NFC Tags (100% Offline & Physical)
+Most commercial RFID/NFC tags (such as **NTAG215** or **MIFARE Classic 1K**) provide **504 to 1024 bytes** of writable memory:
+- **Block 0 (Bytes 0..63):** The official **64-byte Bitmon Core**. Any Bitmon-compatible device (CLI, ESP32 keychain, phone, desktop) reads these 64 bytes so you can feed, play, and train your creature anywhere.
+- **Block 1 (Bytes 64+):** The origin game's **"Native Luggage"** (e.g., the untouched 100-byte `.pk3` struct).
 
-**Como funciona a mágica da volta:**
-1. O monstro viaja na tag RFID e ganha XP (vai do Nível 40 para o Nível 45).
-2. Ao aproximar a tag de volta do PC com o emulador:
-   - O conversor lê a Bagagem Nativa do Bloco 1.
-   - Lê o novo Nível e XP conquistados no Bloco 0.
-   - Atualiza o nível no save original e o reinsere no jogo **mantendo intactos 100% dos seus golpes, ID e dados específicos**!
+**How the return trip works:**
+1. Your monster travels on an NFC tag and levels up (e.g., Lv. 40 → Lv. 45).
+2. When you tap the tag back on your PC:
+   - The converter reads the preserved Native Luggage from Block 1.
+   - Reads the updated Level and XP earned in Block 0.
+   - Merges the new progress into the native struct and writes it back into the game save — **keeping 100% of moves, ribbons, Trainer IDs, and game-specific traits intact**.
 
 ---
 
-### Estratégia 2: O Cofre Dimensional por Hash (Vault Pattern)
-Se a mídia física for restrita (ex: uma tag RFID menor de apenas 64 bytes ou um cartão de papel com QR Code):
-1. No momento da exportação, o conversor armazena o save nativo em um diretório local:
+### Strategy 2: Hash-Keyed Dimensional Vault (Vault Pattern)
+When the physical medium is strictly capacity-constrained (e.g., a tiny 64-byte tag or a printed paper QR card):
+1. On export, the converter stores the original native payload in a local vault directory:
    `vault/<GenesisDNA>.pk3`
-2. O `GenesisDNA` de 10 bytes do Bitmon funciona como a **chave criptográfica do cofre**.
-3. O monstrinho viaja pelo mundo apenas com seus 64 bytes leves de Bitmon.
-4. Ao retornar ao computador de origem, o conversor busca o arquivo original pela chave do DNA, funde a experiência acumulada e devolve a criatura ao save nativo.
+2. The Bitmon's immutable 10-byte `GenesisDNA` acts as the **cryptographic lookup key**.
+3. The creature travels the world carrying only its ultra-lightweight 64-byte Bitmon core.
+4. Upon returning home, the converter retrieves the original native file by `GenesisDNA`, merges gained XP/levels, and restores the creature into the native save.
 
 ---
 
-## 3. O Cenário de MMOs e Jogos com Servidor Central
+## 3. Central-Server MMOs vs. Local Games
 
-Uma dúvida recorrente e crucial de arquitetura é:
-> *"Se o meu pet vive em um MMO (World of Warcraft, Final Fantasy XIV, PokeMMO, Tibia), eu posso movê-lo para um Bitmon e devolvê-lo depois?"*
+A common architectural question is:
+> *"If my pet lives in an MMO (World of Warcraft, Final Fantasy XIV, PokeMMO, Tibia), can I move it into a Bitmon and send it back later?"*
 
-### A Realidade dos Servidores Fechados
-- **Em Jogos Offline / Locais (GBA, PS1, Emuladores, V-Pets):** O jogador é o **proprietário soberano do save** (`.sav`). Ele tem permissão de leitura e escrita direta no arquivo. Logo, o ato de "Mover" (recortar de um lugar e colar em outro) é totalmente possível.
-- **Em MMOs com Servidor Central:** Os dados do monstro residem no **banco de dados da empresa** na nuvem (Blizzard, Square Enix, etc.). O jogador não possui permissão de escrita direta no banco de dados do servidor para "apagar" o pet de lá.
+### The Reality of Closed Servers
+- **Offline / Local Games (GBA, PS1, Emulators, V-Pets):** The player is the **sovereign owner of the save file** (`.sav`) with full read/write access. True atomic "Move" (cut & paste) is completely possible.
+- **Central-Server MMOs:** Creature records live inside the publisher's cloud database. Players do not have direct write access to lock or remove server-side pets.
 
-### O que acontece no caso de um MMO?
-A menos que os desenvolvedores do MMO implementem uma API oficial de transferência em custódia (*Escrow / Lock API*), **o ato não é uma movimentação atômica, mas sim uma CLONAGEM / PROJEÇÃO HOLOGRÁFICA (Digital Twin):**
+### How Bitmon Bridges Work with MMOs
+Unless an MMO offers an official custody/escrow API, **exporting from an MMO acts as a Holographic Projection (Digital Twin) rather than an atomic move**:
 
-1. **Leitura do Snapshot:** O conversor lê os atributos do seu pet no MMO (via API de inspeção, leitor de logs ou addon do jogo) e gera a certidão de nascimento do Bitmon de 64 bytes com os mesmos stats e nome.
-2. **Vida Paralela (Mitose):**
-   - O pet original **continua existindo no servidor do MMO**.
-   - O Bitmon passa a ser o seu **avatar físico do mundo real** que viaja com você no chaveiro RFID ou vive na sua fazenda local (`bitmon farm`).
-3. **Se o MMO permitir no futuro (Servidores Comunitários ou APIs Oficiais):**
-   - Um servidor de MMO com mod pode implementar a regra de custódia: ao exportar para Bitmon, o pet entra em estado de *"Dormindo no Estábulo (Bloqueado)"* no jogo online até que a tag RFID volte com a assinatura atualizada!
+1. **Snapshot Read:** A bridge reads your MMO pet's attributes (via public inspection API, combat logs, or game addon) and mints a 64-byte Bitmon carrying its matching name and stats.
+2. **Parallel Life (Mitosis):**
+   - The original pet **remains active on the MMO server**.
+   - The Bitmon becomes its **physical-world avatar** traveling on your NFC keychain or living in your local farm (`bitmon farm`).
+3. **Future Modded / Community Servers (Escrow API):**
+   - Community-run servers or indie MMOs can implement native custody locks: exporting to a Bitmon sets the server pet to *"Resting in Stable (Locked)"* until the signed 64-byte packet returns with updated XP.
 
 ---
 
-## 4. Tabela de Mapeamento de Atributos (Bitmon $\leftrightarrow$ Outros Jogos)
+## 4. Attribute Mapping Reference (Bitmon $\leftrightarrow$ Other Games)
 
-| Atributo no Bitmon | Mapeamento em Pokémon (Gen 3) | Mapeamento em Digimon World |
+| Bitmon Field | Pokémon (Gen 3) Mapping | Digimon World Mapping |
 | :--- | :--- | :--- |
-| **`Name`** (16 bytes) | Nickname do Pokémon (codificado em tabela GBA) | Nome do parceiro Digimon |
-| **`Level`** (1 a 100) | Nível exato da criatura | Nível de maturidade / Estágio |
-| **`XP`** (uint32) | Pontos de experiência na curva da espécie | Experiência de batalha |
-| **`Happiness`** (0 a 100) | Felicidade do monstro (0 a 255) | Felicidade / Felicidade do parceiro |
-| **`Hunger`** (0 a 100) | N/A (em Pokémon) | Nível de fome e peso em gramas |
-| **`GenesisDNA[0]`** | **PID & Flag de SHINY (Brilhante)** | Paleta de cor e mutação |
-| **`GenesisDNA[2..7]`** | **IVs (0 a 31)** em HP, Atk, Def, Spe, SpA, SpD | Bônus genéticos de atributos |
+| **`Name`** (16 bytes) | Pokémon Nickname (GBA charset encoded) | Partner Digimon Name |
+| **`Level`** (`1..100`) | Exact Creature Level | Maturity Level / Stage |
+| **`XP`** (`uint32`) | Experience points along species growth curve | Battle experience |
+| **`Happiness`** (`0..100`) | Friendship (`0..255` scaled) | Partner Happiness |
+| **`Hunger`** (`0..100`) | N/A (Pokémon) | Hunger gauge & weight |
+| **`GenesisDNA[0]`** | **PID & Shiny Flag** | Color palette & mutation seed |
+| **`GenesisDNA[2..7]`** | **IVs (`0..31`)** for HP, Atk, Def, Spe, SpA, SpD | Genetic stat bonuses |
 
 ---
 
-## 5. Conclusão
+## 5. Summary
 
-O Bitmon não tenta competir com os formatos nativos dos jogos — ele atua como o **elo físico e universal de transporte**. 
+Bitmon does not try to replace native game formats — it serves as the **universal physical transport bridge**.
 
-Criar um conversor para o seu jogo favorito consiste em apenas implementar duas funções:
+Building a converter for your favorite game only requires implementing two functions:
 1. `ExportToBitmon(nativeSave) -> (*Bitmon, nativePayload)`
 2. `ImportFromBitmon(*Bitmon, nativePayload) -> updatedNativeSave`
 
-Qualquer desenvolvedor é livre para criar bridges entre o Bitmon e qualquer universo de jogos!
+Any developer is welcome to build bridges connecting Bitmon to any gaming universe!

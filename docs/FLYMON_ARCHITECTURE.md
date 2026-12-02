@@ -1,111 +1,101 @@
-# Arquitetura de IA Biológica & Protocolo Modular de Monstros Portáteis
+# Biological AI Architecture & Modular Portable Monster Protocol (Research)
 
-Documento de referência consolidando conceitos sobre o uso de conectomas biológicos (como o FlyWire) em jogos de Monster Taming / Virtual Pets e a arquitetura de protocolo binário extensível para transporte entre clientes heterogêneos.
+Reference architecture document consolidating concepts on using distilled biological connectomes (such as FlyWire) in Monster Taming / Virtual Pet games, combined with an extensible TLV binary protocol for transporting creatures across heterogeneous open-source clients.
 
-================================================================================
-1. FUNDAMENTOS: O CONECTOMA DA MOSCA (FLYWIRE)
-================================================================================
+---
 
-O FlyWire é o mapeamento completo da estrutura neural da mosca-da-fruta (Drosophila melanogaster), contendo aproximadamente 140.000 neurônios e 50 milhões de sinapses.
+## 1. Foundations: The Fruit Fly Connectome (FlyWire)
 
-* Circuitos pré-programados vs. Memória gravada: O conectoma não contém "vídeos" ou ações gravadas, mas sim arquiteturas de circuitos reflexos e padrões motores inatos (equivalente ao firmware biológico). Estímulos sensoriais específicos propagam sinais que resultam em comportamentos emergentes (forragear, fugir, limpar-se).
-* Estados internos sem consciência: Sinais como fome, objetivo e dor (nocicepção) operam como variáveis funcionais que alteram os pesos sinápticos e prioridades de ação, sem exigir autoconsciência ou experiência subjetiva.
-* Agnosticismo de corpo (Embodiment): Como o cérebro processa apenas entradas numéricas (sensores) e gera saídas numéricas (impulsos motores), ele pode ser acoplado a qualquer corpo virtual ou robótico (ex.: uma criatura elétrica em um jogo).
-* Plasticidade limitada: O aprendizado ocorre por associação simples (condicionamento operante/clássico mediado por neuromoduladores como dopamina e octopamina), permitindo treinar reações a estímulos, mas não raciocínio tático complexo.
+**FlyWire** is a complete neural wiring map of the fruit fly (*Drosophila melanogaster*), comprising roughly 140,000 neurons and 50 million synapses.
 
-================================================================================
-2. APLICAÇÃO EM JOGOS (MONSTER TAMING & VIRTUAL PETS)
-================================================================================
+- **Pre-wired Circuits vs. Recorded Memory:** A connectome does not store scripted animations or videos; it encodes reflex circuits and innate motor patterns (essentially biological firmware). Specific sensory inputs propagate signals that produce emergent behaviors (foraging, fleeing, grooming).
+- **Internal States Without Consciousness:** Signals such as hunger, drive, and nociception (pain) act as functional variables shifting synaptic weights and action priorities — without requiring self-awareness or subjective consciousness.
+- **Body Agnosticism (Embodiment):** Because the brain processes normalized numeric inputs (sensors) and emits numeric outputs (motor impulses), the same neural core can drive any virtual or robotic body (e.g., an electric monster in a game).
+- **Bounded Plasticity:** Learning happens through simple associative conditioning (operant/classical reinforcement mediated by neuromodulators like dopamine and octopamine), allowing players to train stimulus-response habits without brittle tactical scripting.
 
-Enquanto jogos de ação tática exigem algoritmos determinísticos previsíveis (Behavior Trees, GOAP), jogos focados em criaturas vivas (Digimon World, Tamagotchi, Pokémon em mundo aberto) se beneficiam diretamente da natureza orgânica de um conectoma.
+---
 
---- Trade-offs Técnicos ---
+## 2. Game Design Application (Monster Taming & Virtual Pets)
 
-1. Comportamento:
-   - IA Clássica (FSM / Behavior Trees): Previsível, controlado pelo game design.
-   - Conectoma Simulado (Rede Neural Biológica): Orgânico, emergente, com hesitação e ruído natural.
+While tactical action games benefit from deterministic algorithms (Behavior Trees, GOAP), games centered on living companions (*Digimon World*, *Tamagotchi*, open-world monster taming) gain unique charm from the organic noise and emergence of a simulated connectome.
 
-2. Custo Computacional:
-   - IA Clássica: Mínimo (microssegundos na CPU).
-   - Conectoma Simulado: Alto se completo (140k neurônios); leve se destilado.
+### Technical Trade-offs
 
-3. Controle de Design:
-   - IA Clássica: Fácil ajuste via parâmetros/código.
-   - Conectoma Simulado: Difícil depuração; exige calibração de neuromoduladores.
+| Dimension | Classical AI (FSM / Behavior Trees) | Simulated Connectome (Biological Neural Net) |
+| :--- | :--- | :--- |
+| **Behavior** | Predictable, tightly authored | Organic, emergent, natural hesitation & noise |
+| **Compute Cost** | Minimal (microseconds on CPU) | High if full (140k neurons); lightweight when distilled |
+| **Design Control** | Easy to tune via explicit parameters | Harder to debug; requires neuromodulator calibration |
+| **Training / Memory** | Explicit counters (e.g., `affection = 10`) | Plastic synaptic weights shaped by lived experience |
 
-4. Treinamento / Memória:
-   - IA Clássica: Variáveis explícitas (ex: afeto = 10).
-   - Conectoma Simulado: Pesos sinápticos moldados pela experiência real.
+### Mobile Viability (APK / CPU-Only, No GPU Required)
 
---- Viabilidade Mobile (APK / CPU sem GPU) ---
+For a single companion monster on mobile hardware, no dedicated GPU is required:
+1. **Connectome Distillation:** Strip insect-specific optical/wing motor lobes and retain only the decision-making core (*Mushroom Body* and *Central Complex*), shrinking the network to **~2,000–5,000 neurons**.
+2. **Tick Decoupling:** Rendering runs at 60 FPS while the neural core ticks at **10–20 Hz** on a background thread.
+3. **Sparse Spiking Computation:** Using **Spiking Neural Networks** (binary `0`/`1` spikes) in optimized Rust/C++/Kotlin, each tick completes in **< 0.5 ms** on a mobile CPU.
 
-Para 1 monstro companheiro em dispositivos móveis, não é necessário GPU dedicada:
-1. Destilação do Conectoma: Descarta-se o processamento óptico/motor específico de inseto (asas/olhos compostos), mantendo apenas o núcleo decisório (Mushroom Body e Complexo Central), reduzindo a rede para ~2.000 a 5.000 neurônios.
-2. Desacoplamento de Tick: A renderização roda a 60 FPS, enquanto o cérebro atualiza a 10–20 Hz em uma thread separada.
-3. Cálculo Esparso: Usando Spiking Neural Networks (disparos binários 0 ou 1) em C++/C# otimizado, o processamento leva < 0,5 ms por ciclo na CPU.
+---
 
-================================================================================
-3. ARQUITETURA DE PROTOCOLO BINÁRIO MODULAR
-================================================================================
+## 3. Modular Binary Protocol Architecture (TLV Extension)
 
-Para permitir que monstros sejam transportados entre clientes open-source distintos (mobile, desktop, terminal, microcontroladores como ESP32) via QR Code, NFC, Bluetooth ou arquivo, o protocolo separa a identidade essencial das extensões cognitivas.
+To allow creatures to travel across diverse open-source clients (mobile, desktop, terminal, microcontrollers like ESP32) via QR Code, NFC, Bluetooth, or disk files, the architecture cleanly separates **immutable identity** from **optional cognitive extensions**.
 
---- Estrutura em Camadas (Padrão TLV - Type-Length-Value) ---
+### Layered Structure (TLV — Type-Length-Value)
 
+```text
 +-----------------------+-----------------------------------+-----------------------------------+
-|   BLOCO CORE (Fixo)   |   EXTENSÃO 01: Mente Neural       |   EXTENSÃO 02: Dados Extras       |
-|   ~64 - 128 bytes     |   (Opcional / Acoplável)          |   (Opcional / Acoplável)          |
+|   CORE BLOCK (Fixed)  |   EXTENSION 01: Neural Mind       |   EXTENSION 02: Custom Data       |
+|   64 - 128 bytes      |   (Optional / Pluggable)          |   (Optional / Pluggable)          |
 +-----------------------+-----------------------------------+-----------------------------------+
+```
 
---- Camada 1: Arquivo Base (monster.core — ~64 a 128 bytes) ---
-Contém a essência imutável e leve o suficiente para meios restritos (QR Code / NTAG215):
-* Header: Magic Bytes, versão do protocolo e CRC32 (integridade).
-* Identidade: UUID único do monstro e timestamp de origem.
-* Genoma Base: Seed determinística (PRNG) para aparência e atributos fundamentais.
-* Bitmask de Capacidades: Campo de flags indicando quais extensões estão vinculadas ou são suportadas.
+#### Layer 1: Base File (`monster.core` — 64 to 128 bytes)
+Contains the immutable essence compact enough for constrained physical media (QR Codes / NTAG215):
+- **Header:** Magic Bytes, protocol version, and CRC32 integrity checksum.
+- **Identity:** Unique creature UUID / Genesis DNA and birth timestamp.
+- **Base Genome:** Deterministic PRNG seed for appearance and core traits.
+- **Capability Bitmask:** Flags indicating which extensions are linked or supported.
 
---- Camada 2: Extensões Acopláveis (monster.brain, monster.mem, etc.) ---
-Módulos binários independentes vinculados pelo UUID do monstro (ou concatenados no fluxo TLV):
-* Header de Vínculo: UUID do monstro alvo + Type ID da extensão (ex.: EXT_FLY_BRAIN_V1) + Length (tamanho em bytes).
-* Genoma Temperamental (~16–64 bytes): Multiplicadores basais de neuromoduladores (curiosidade, agressividade, cautela).
-* Estado Homeostático (~8–16 bytes): Níveis atuais (uint8) de fome, energia, estresse e saúde.
-* Memória Associativa (~128–512 bytes): Vetor quantizado (int8) com os pesos sinápticos plásticos adquiridos durante a vida do monstro.
+#### Layer 2: Pluggable Extensions (`monster.brain`, `monster.mem`, etc.)
+Independent binary modules bound by creature identity (or concatenated in a TLV stream):
+- **Binding Header:** Target creature ID + Extension Type ID (e.g., `EXT_FLY_BRAIN_V1`) + Length (bytes).
+- **Temperament Genome (~16–64 bytes):** Baseline neuromodulator multipliers (curiosity, boldness, caution).
+- **Homeostatic State (~8–16 bytes):** Current `uint8` levels for hunger, energy, stress, and health.
+- **Associative Memory (~128–512 bytes):** Quantized `int8` vector storing plastic synaptic weights learned over the monster's lifetime.
 
---- Vantagens Arquiteturais ---
-* Degradação Graciosa (Graceful Fallback): Clientes simples (sem suporte a rede neural ou recebendo apenas o .core) ignoram blocos desconhecidos via campo Length e operam com uma IA básica padrão. Ao retornar a um cliente completo com o arquivo .brain, o monstro recupera suas memórias.
-* Portabilidade e Transplante de Mente: Como o cérebro é um módulo desacoplado, é possível transferir o arquivo .brain para outro monster.core, permitindo que um corpo diferente herde os instintos e traumas de outro monstro.
+### Architectural Benefits
+- **Graceful Fallback:** Lightweight clients (without neural-net support or receiving only `.core`) skip unknown TLV blocks using the `Length` field and run a standard fallback AI. When the creature returns to a full client holding its `.brain` module, its learned habits resume seamlessly.
+- **Mind Portability & Transplants:** Because cognition is decoupled from the body, a `.brain` file can theoretically be transferred onto another `monster.core`, letting a new body inherit the instincts and memories of another creature.
 
-================================================================================
-4. CONTRATO DE INTERFACE ABSTRATA (CLIENTES OPEN-SOURCE)
-================================================================================
+---
 
-Para manter o protocolo agnóstico de engine, linguagem e representação visual (2D, 3D, texto ou hardware), os clientes comunicam-se com o núcleo neural através de um barramento normalizado (0.0 a 1.0):
+## 4. Abstract Interface Contract (Open-Source Clients)
 
---- Barramento de Sensores (Inputs -> Cérebro) ---
-* S_PROXIMITY_THREAT: Presença de ameaça ou entidade desconhecida próxima.
-* S_FOOD_SIGNAL: Detecção de alimento ou recurso energético.
-* S_AFFINITY_TOUCH: Estímulo positivo (carinho, elogio, recompensa).
-* S_PAIN_DAMAGE: Dano físico, punição ou ambiente hostil.
-* S_NOVELTY: Estímulo inédito no ambiente para ativar exploração.
+To stay engine-, language-, and rendering-agnostic (2D, 3D, terminal, or embedded OLED), clients communicate with the neural core over a normalized bus (`0.0..1.0` or fixed-point `0..255`):
 
---- Barramento de Atuadores (Cérebro -> Cliente) ---
-* M_APPROACH / M_FLEE: Impulso de aproximação curiosa ou evasão.
-* M_CONSUME: Ação de alimentar-se ou absorver energia.
-* M_ATTACK_SPECIAL: Disparo de habilidade característica (definida pela espécie/cliente).
-* M_REST / M_IDLE_GROOM: Repouso para recuperação homeostática ou animação ociosa.
+### Sensor Bus (`Inputs -> Brain`)
+- `S_PROXIMITY_THREAT`: Nearby threat or unfamiliar entity.
+- `S_FOOD_SIGNAL`: Detection of food or energy resource.
+- `S_AFFINITY_TOUCH`: Positive reinforcement (petting, praise, reward).
+- `S_PAIN_DAMAGE`: Physical harm, scolding, or hostile environment.
+- `S_NOVELTY`: Unseen environmental stimulus triggering curiosity/exploration.
 
---- Determinismo entre Plataformas ---
-Recomenda-se que a atualização dos pesos sinápticos na especificação utilize aritmética inteira / ponto fixo, garantindo que a evolução neural do monstro produza exatamente os mesmos resultados binários independentemente da arquitetura de hardware ou linguagem utilizada pelo cliente.
+### Actuator Bus (`Brain -> Client`)
+- `M_APPROACH` / `M_FLEE`: Curious approach or evasive retreat impulse.
+- `M_CONSUME`: Eat food or absorb energy.
+- `M_ATTACK_SPECIAL`: Trigger species-specific signature action.
+- `M_REST` / `M_IDLE_GROOM`: Rest for homeostatic recovery or idle grooming animation.
 
-Isso evita divergências causadas por diferenças de arredondamento de ponto flutuante (IEEE 754) entre arquiteturas distintas (ex.: x86_64 no PC, ARM64 no Android ou Xtensa no ESP32), assegurando que o hash ou checksum do estado cerebral permaneça consistente após ciclos idênticos de estímulos.
+### Cross-Platform Determinism
+Synaptic weight updates in the specification SHOULD use **integer / fixed-point arithmetic** rather than floating point. This prevents subtle IEEE 754 rounding drift across architectures (`x86_64` PC, `ARM64` Android, `Xtensa` ESP32), ensuring identical stimulus histories yield identical brain state checksums everywhere.
 
-================================================================================
-5. ROTEIRO SUGERIDO PARA IMPLEMENTAÇÃO (PROJETO SOLO)
-================================================================================
+---
 
-1. Definir o layout binário mínimo do bloco Core (ex.: 64 bytes) e validar a leitura/escrita em duas linguagens distintas.
-2. Implementar o parser de blocos TLV para que clientes ignorem extensões desconhecidas sem falhar.
-3. Criar o barramento abstrato de sensores e atuadores com valores normalizados em inteiros (ex.: 0 a 255 em uint8).
-4. Prototipar o núcleo neural destilado (2.000 a 5.000 neurônios esparsos) rodando a 10–20 Hz em thread separada.
-5. Adicionar feedback visual mínimo nos clientes para refletir estados internos (fome, medo, curiosidade) em tempo real.
+## 5. Suggested Prototyping Roadmap
 
+1. Keep the minimal **64-byte Core block** (`SPEC.md`) validated across multiple languages (Go, Kotlin, Rust, Python).
+2. Implement a **TLV block parser** so clients safely ignore unknown extension types without failing.
+3. Define the abstract sensor/actuator bus using fixed-point `uint8` values (`0..255`).
+4. Prototype the distilled spiking neural core (2,000–5,000 sparse neurons) ticking at 10–20 Hz off the UI thread.
+5. Surface minimal live behavioral feedback (curiosity, caution, hunger, affection) across desktop and mobile clients.

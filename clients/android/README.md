@@ -1,82 +1,103 @@
 # Bitmon Android Client & LAN P2P Carrier
 
-Cliente nativo Android para o **Bitmon Protocol** (especificação binária aberta de 64 bytes).
+Native Android client for the **Bitmon Protocol** (open 64-byte binary creature specification).
 
-Diferente de navegadores web móveis (Safari, Chrome) onde sandboxes de segurança da W3C impedem a abertura de sockets UDP crus e transmissões broadcast, este cliente nativo tem acesso direto a sockets `DatagramSocket` e `WifiManager.MulticastLock`, permitindo comunicação ponto a ponto (P2P) descentralizada em rede local sem depender de internet externa ou servidores centrais na nuvem.
+Unlike mobile web browsers (Safari, Chrome) where W3C security sandboxes block raw UDP sockets and broadcast transmissions, this native client has direct access to `DatagramSocket` and `WifiManager.MulticastLock`, enabling decentralized peer-to-peer (P2P) local network discovery and transfers without relying on external internet or central cloud servers.
 
 ---
 
-## 📡 Como Funciona o P2P LAN Discovery
+## ✨ Features
+
+- **Bitmon Camp (Home):** Woodland clearing where your active Bitmon roams around a campfire with live mood bubbles and HUD status alerts.
+- **Spotlight Care & Real-Time Decay:** Dedicated interaction screen with Feed, Play, and Rest hero actions, live Tamagotchi-style stat decay, scheduled care notifications, and a home screen widget.
+- **Species Collection Grid:** 3-column catalog displaying discovered species, elemental badges, levels, and active party filters.
+- **Toggleable Visual Asset Packs:** Switch themes on the fly from the top HUD or Profile settings:
+  - 🎨 **Modern HD Color** (vibrant pixel-art sprites & scenery)
+  - 🕹️ **Retro Pixel Art B&W** (classic 1-bit Game Boy / 1996 V-Pet LCD style)
+  - 👾 **Classic Emoji** (lightweight system emoji mode)
+- **P2P LAN Discovery, Direct IP, QR Code & Cloud Relay:** Move Bitmons seamlessly between your PC and phone over LAN, offline QR/Base64 payloads, or 6-digit Cloud Relay codes.
+
+---
+
+## 📡 How P2P LAN Discovery Works
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 Android Client (Wi-Fi)
-    participant LAN as 🌐 Rede Local (UDP 9999)
-    participant PC as 💻 PC / WSL2 (Ethernet)
+    participant LAN as 🌐 Local Network (UDP 9999)
+    participant PC as 💻 PC / Host (Ethernet)
 
     Note over PC: bitmon portal draco.bitmon
-    App->>LAN: Broadcast UDP: {"type":"DISCOVER"}
-    LAN->>PC: Entrega datagrama
-    PC-->>App: Resposta UDP: {"type":"ANNOUNCE","node_id":"PC-Gaming","http_port":8081,"bitmons":["Draco"]}
-    Note over App: Exibe PC e Draco no Radar
+    App->>LAN: UDP Broadcast/Multicast: {"type":"DISCOVER"}
+    LAN->>PC: Deliver datagram
+    PC-->>App: UDP Reply: {"type":"ANNOUNCE","node_id":"PC-Host","http_port":8081,"bitmons":["Draco"]}
+    Note over App: Shows PC and Draco on LAN Radar
     App->>PC: GET http://192.168.1.3:8081/api/raw
-    PC-->>App: 64 bytes binários puros
-    Note over App: Valida CRC32 e carrega Draco offline
-    Note over App: Usuário alimenta e brinca offline (+XP)
-    App->>PC: POST http://192.168.1.3:8081/api/raw (64 bytes atualizados)
-    PC-->>App: 200 OK (Criatura sincronizada no PC)
+    PC-->>App: 64 raw binary bytes
+    Note over App: Validates IEEE 802.3 CRC32 & loads Draco offline
+    Note over App: User feeds & plays offline (+XP)
+    App->>PC: POST http://192.168.1.3:8081/api/raw (updated 64 bytes)
+    PC-->>App: 200 OK (Creature synced back to PC)
 ```
 
-1. **Broadcast Discovery (UDP 9999):** O app envia um datagrama JSON `{"type":"DISCOVER"}` para `255.255.255.255:9999`.
-2. **Auto-Announcement:** Qualquer computador na rede rodando `./bitmon portal <arquivo>` responde imediatamente com seu nome, porta HTTP e monstros residentes.
-3. **Pergunta Direta ("Onde está meu Bitmon?"):** O app envia `{"type":"WHO_HAS","target":"Draco"}`. O nó que detém o monstro responde com `{"type":"FOUND", ...}`.
-4. **Transferência P2P sem perdas:** O app baixa os 64 bytes exatos via `/api/raw`, verifica o checksum IEEE 802.3 CRC32, e permite cuidar do pet offline.
-5. **Sincronização de volta para o PC:** Com 1 toque, o app devolve os 64 bytes atualizados para o arquivo do PC.
+1. **Broadcast & Multicast Discovery (UDP 9999):** Sends a JSON datagram `{"type":"DISCOVER"}` over LAN broadcast (`255.255.255.255:9999`) and multicast (`239.255.42.99:9999` / `ff02::4299`).
+2. **Auto-Announcement:** Any host running `./bitmon portal <file>` responds with its node ID, HTTP port, and resident creatures.
+3. **Direct Lookup ("Where is my Bitmon?"):** Sends `{"type":"WHO_HAS","target":"Draco"}` so the holding node replies with `{"type":"FOUND", ...}`.
+4. **Lossless P2P Transfer:** Downloads the exact 64 bytes via `/api/raw`, validates the IEEE 802.3 CRC32 checksum, and runs offline care locally.
+5. **One-Tap Return to PC:** Pushes the updated 64 bytes back to the PC `.bitmon` file.
 
 ---
 
-## 📁 Estrutura do Projeto
+## 📁 Project Structure
 
-```
+```text
 clients/android/
-  ├── build.gradle.kts          # Configuração Gradle raiz
-  ├── settings.gradle.kts       # Módulos :core e :app
-  ├── gradle.properties
-  ├── core/                     # Módulo Kotlin puro (Codec 64 bytes e Parser UDP)
-  │   ├── src/main/kotlin/org/bitmon/core/
-  │   │   ├── BitmonModel.kt     # Modelo de dados Bitmon
-  │   │   ├── BitmonBinary.kt    # Pack / Unpack de 64 bytes com CRC32 IEEE 802.3
-  │   │   └── DiscoveryParser.kt # Parser de mensagens UDP LAN
-  │   └── src/test/kotlin/       # Testes unitários JUnit 5 automatizados
-  └── app/                      # Módulo da Aplicação Android
-      ├── src/main/AndroidManifest.xml
-      ├── src/main/java/org/bitmon/
-      │   ├── MainActivity.kt    # Interface Retrô, radar LAN e ações do pet
-      │   └── network/
-      │       ├── LanDiscoveryManager.kt # UDP DatagramSocket + MulticastLock
-      │       └── BitmonClient.kt        # Cliente HTTP REST para sincronização P2P
-      └── src/main/res/          # Layouts e temas visuais retrô
+├── build.gradle.kts              # Root Gradle configuration
+├── settings.gradle.kts           # :core and :app modules
+├── gradle.properties
+├── core/                         # Pure Kotlin module (64-byte codec, decay simulation, UDP parser)
+│   ├── src/main/kotlin/org/bitmon/core/
+│   │   ├── BitmonModel.kt        # Bitmon data model & real-time stat simulation
+│   │   ├── BitmonBinary.kt       # 64-byte Big-Endian pack/unpack + IEEE 802.3 CRC32
+│   │   ├── BitmonStorage.kt      # Persistence & mitosis helpers
+│   │   └── DiscoveryParser.kt    # UDP LAN discovery JSON parser
+│   └── src/test/kotlin/          # JUnit automated unit tests
+└── app/                          # Android Application module
+    ├── src/main/AndroidManifest.xml
+    ├── src/main/java/org/bitmon/
+    │   ├── MainActivity.kt       # Camp, Collection, Care Spotlight, Themes & Trade UI
+    │   ├── network/
+    │   │   ├── LanDiscoveryManager.kt # UDP DatagramSocket + MulticastLock
+    │   │   └── BitmonClient.kt        # HTTP REST client for P2P & Cloud Relay sync
+    │   ├── notifications/        # Real-time care reminders & boot receiver
+    │   └── widget/               # Native Android home screen widget
+    └── src/main/res/             # Layouts, drawables, pixel-art sprites & themes
 ```
 
 ---
 
-## 🚀 Como Compilar e Obter o APK
+## 🚀 Building & Installing the APK
 
-### 1. Compilar o APK via Linha de Comando (Sem Android Studio) ⚡
-Se você tem as ferramentas de linha de comando configuradas:
+### 1. Build via CLI (No Android Studio Required)
+Ensure the Android SDK is installed (configured via `ANDROID_HOME` or `local.properties`), then run:
 ```bash
-./gradlew assembleDebug
+cd clients/android
+gradle test assembleDebug
+# Or using the Gradle wrapper if installed: ./gradlew test assembleDebug
 ```
-O APK é gerado em:
-`app/build/outputs/apk/debug/app-debug.apk`
+The compiled APK is generated at:
+`clients/android/app/build/outputs/apk/debug/app-debug.apk`
 
-### 2. Como Instalar no Celular:
-- **Direto via USB (`adb`) ou Transferência Local:** Instale o arquivo gerado em `clients/android/app/build/outputs/apk/debug/app-debug.apk`.
-- **Pelo Navegador do Celular:** Abra o `./bitmon portal <arquivo>`, escaneie o QR Code com a câmera do celular e toque no botão **"📱 Baixar App Nativo Android (.apk)"** (você também pode definir a variável `BITMON_APK_PATH` para apontar para o APK).
+### 2. Install on Your Phone
+- **Via USB (`adb`):**
+  ```bash
+  adb install -r clients/android/app/build/outputs/apk/debug/app-debug.apk
+  ```
+- **Via Bitmon Web Portal:** Run `./bitmon portal draco.bitmon`, scan the terminal QR Code on your phone, and tap **"Download Native Android App (.apk)"** (optionally set `BITMON_APK_PATH` to point directly to your APK).
 
-### 3. Abrir no Android Studio (Opcional - Para editar layouts visuais)
-1. Abra o **Android Studio**.
-2. Selecione **Open** e aponte para a pasta `clients/android/` dentro do repositório clonado.
-3. Conecte seu smartphone via USB com Depuração USB ativa ou inicie um emulador.
-4. Clique em **Run 'app'** (`Shift + F10`).
+### 3. Open in Android Studio (Optional)
+1. Open **Android Studio**.
+2. Choose **Open** and select the `clients/android/` directory.
+3. Connect an Android device with USB Debugging enabled (or launch an emulator).
+4. Click **Run 'app'** (`Shift + F10`).

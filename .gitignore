@@ -18,6 +18,10 @@ clients/android/local.properties
 *.keystore
 *.jks
 
+# Python
+__pycache__/
+*.py[cod]
+
 # OS / WSL / Editors
 *:Zone.Identifier
 .DS_Store
@@ -36,3 +40,10 @@ Thumbs.db
 
 # Local agent / scratch directories
 .superpowers/
+
+# Personal networking course study notes (kept locally only)
+docs/fundamentosredes.md
+docs/MODULOS_17_A_20.md
+docs/NETWORKING_OSI.md
+docs/NETWORK_PROTOCOL_PILLARS.md
+docs/TCPIP_VS_OSI_MODELS.md
