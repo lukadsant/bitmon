@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -274,6 +275,11 @@ func TestServerRawEndpoints(t *testing.T) {
 func TestServerDownloadAPK(t *testing.T) {
 	tmpDir := t.TempDir()
 	filePath := createTestBitmon(t, tmpDir)
+	apkPath := filepath.Join(tmpDir, "bitmon.apk")
+	if err := os.WriteFile(apkPath, []byte("PK\x03\x04dummy-apk-payload"), 0644); err != nil {
+		t.Fatalf("failed to write dummy apk: %v", err)
+	}
+	t.Setenv("BITMON_APK_PATH", apkPath)
 
 	srv, err := NewServer(filePath)
 	if err != nil {
@@ -284,7 +290,6 @@ func TestServerDownloadAPK(t *testing.T) {
 	w := httptest.NewRecorder()
 	srv.ServeHTTP(w, req)
 
-	// Since clients/android/app/build/outputs/apk/debug/app-debug.apk exists, it should return 200 with APK Content-Type
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d", w.Code)
 	}
@@ -445,6 +450,38 @@ func TestServerGetCheckoutAndRawFormat(t *testing.T) {
 		t.Fatalf("expected 64 bytes, got %d", len(wFormat.Body.Bytes()))
 	}
 }
+
+func TestServerGetFarm(t *testing.T) {
+	tmpDir := t.TempDir()
+	filePath := createTestBitmon(t, tmpDir)
+
+	// Create a second pet in same dir
+	pet2 := bitmon.New("Faísca", bitmon.SpeciesSparkPup)
+	_ = transport.SaveToFile(filepath.Join(tmpDir, "faisca.bitmon"), pet2)
+
+	srv, err := NewServer(filePath)
+	if err != nil {
+		t.Fatalf("NewServer failed: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/farm", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK from /api/farm, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var list []BitmonResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &list); err != nil {
+		t.Fatalf("failed to decode JSON list: %v", err)
+	}
+
+	if len(list) != 2 {
+		t.Fatalf("expected 2 pets in farm, got %d", len(list))
+	}
+}
+
 
 
 

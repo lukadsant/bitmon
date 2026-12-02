@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitmon — Fazenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#1e293b;--mu:#64748b;--pr:#6366f1;--tk:#e2e8f0;--sh:0 10px 25px -5px rgba(15,23,42,.12);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--sf:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--tk:#334155;--sh:0 10px 25px -5px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--sf:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--tk:#334155;--sh:0 10px 25px -5px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;background:var(--bg);color:var(--tx);font-family:Outfit,system-ui,sans-serif;display:flex;justify-content:center}
+button{font-family:inherit;color:inherit;border:none;cursor:pointer;background:none}
+button:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden}
+.scr{position:absolute;inset:0;transition:opacity .4s,transform .4s}
+.app[data-scr=home] .farm{opacity:0;pointer-events:none;transform:scale(1.05)}
+.app[data-scr=farm] .home{opacity:0;pointer-events:none;transform:scale(.95)}
+.pix{font-family:"Press Start 2P",monospace}
+.pill{background:var(--sf);box-shadow:var(--sh);border-radius:99px;padding:8px 14px;font-weight:800;font-size:.9rem}
+
+/* Home */
+.home{overflow-y:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.top h1{font-size:1.4rem;font-weight:800}.top p{font-size:.85rem;color:var(--mu)}
+.alert{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:#fef3c7;color:#78350f;font-weight:700;font-size:.9rem}
+.alert.ok{background:#dcfce7;color:#14532d}
+.alert span:last-child{margin-left:auto;font-size:1.1rem}
+h2{font-size:1.05rem;font-weight:800}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--sf);border-radius:22px;box-shadow:var(--sh);padding:10px 10px 12px;text-align:left;display:grid;gap:8px;transition:transform .15s}
+.card:active{transform:scale(.97)}
+.tile{height:92px;border-radius:16px;display:grid;place-items:center}
+.tile svg{width:64px;height:64px}
+.card b{font-size:1rem;font-weight:800}
+.card small{display:block;color:var(--mu);font-size:.78rem;font-weight:600}
+.chip{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#dcfce7;color:#14532d;width:fit-content}
+.chip.warn{background:#fee2e2;color:#991b1b}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:18px;background:var(--sf);box-shadow:var(--sh);font-size:.78rem;font-weight:700}
+.opt:disabled{opacity:.6;cursor:not-allowed}.opt .i{font-size:1.5rem}.opt small{font-size:.65rem;color:var(--mu);font-weight:600}
+.dock{position:sticky;bottom:14px;margin:6px auto 0;display:flex;gap:10px;padding:8px 12px;border-radius:99px;background:var(--sf);box-shadow:var(--sh);z-index:10}
+.dock button{width:48px;height:48px;border-radius:50%;font-size:1.25rem;display:grid;place-items:center}
+.dock .on{background:var(--pr);color:#fff}.dock button:disabled{opacity:.45}
+
+/* Fazenda */
+.farm{background:radial-gradient(circle at 0 0,#15803d 0,transparent 30%),radial-gradient(circle at 100% 0,#15803d 0,transparent 28%),radial-gradient(circle at 100% 100%,#0e7490 0,transparent 25%),radial-gradient(circle at 0 100%,#0e7490 0,transparent 25%),repeating-conic-gradient(#74d68a 0 25%,#68cb7f 0 50%) 0 0/44px 44px}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:5}
+.back{width:48px;height:48px;border-radius:16px;background:var(--sf);box-shadow:var(--sh);font-size:1.3rem;font-weight:800;display:grid;place-items:center;color:var(--tx)}
+.field{position:absolute;inset:0 0 218px 0}
+.deco{position:absolute;width:14px;height:14px;opacity:.7}
+.mon{position:absolute;transform:translate(-50%,-50%);width:112px;height:112px;display:grid;place-items:center}
+.plot{position:absolute;inset:0;border-radius:16px;background:rgba(21,128,61,.22);border:3px solid rgba(21,128,61,.2);transition:all .2s}
+.mon.on .plot{background:rgba(255,255,255,.28);border-color:#fff}
+.wrap{position:relative;animation:wander var(--d) ease-in-out infinite}
+.sp{width:76px;height:76px;display:block;animation:idle 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(21,128,61,.3))}
+.sp.jump{animation:jump .5s}
+.mon.needy .sp{filter:saturate(.5) drop-shadow(0 6px 0 rgba(21,128,61,.3))}
+.badge{position:absolute;top:-10px;right:-12px;width:30px;height:30px;border-radius:50%;background:#fff;display:none;place-items:center;font-size:1rem;box-shadow:0 3px 8px rgba(0,0,0,.2);animation:pulse 1.2s infinite}
+.mon.needy .badge{display:grid}
+.tag{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:.5rem;color:#fff;background:rgba(20,83,45,.85);padding:4px 7px;border-radius:6px;white-space:nowrap}
+.mon.on .tag{background:var(--pr)}
+.mon.on::before{content:"▼";position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);animation:bob 1s infinite;z-index:2}
+.bubble{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,6px);background:#fff;color:#0f172a;font-size:.8rem;font-weight:700;padding:5px 11px;border-radius:12px;white-space:nowrap;opacity:0;transition:all .25s;pointer-events:none;z-index:3}
+.bubble.show{opacity:1;transform:translate(-50%,0)}
+.pop{position:absolute;top:36%;left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;font-weight:800;padding:10px 20px;border-radius:18px;opacity:0;pointer-events:none;z-index:6}
+.pop.go{animation:pop 1.8s}
+.panel{position:absolute;left:10px;right:10px;bottom:10px;min-height:196px;background:var(--sf);border-radius:24px;box-shadow:var(--sh);padding:14px;display:grid;gap:10px;align-content:center;z-index:5}
+.empty{text-align:center;color:var(--mu);font-weight:600;font-size:.95rem}
+.ph{display:flex;align-items:baseline;gap:8px}.ph b{font-size:1.2rem;font-weight:800}
+.lvl{font-size:.75rem;font-weight:700;color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,transparent);padding:2px 8px;border-radius:99px}
+.ph em{margin-left:auto;font-style:normal;font-size:.8rem;color:var(--mu);font-weight:600}
+.mn{display:grid;grid-template-columns:repeat(3,1fr) ;gap:12px}
+.st{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--tk);overflow:hidden}.bar b{display:block;height:100%;border-radius:99px;transition:width .4s}
+.st.low .bar b{background:#ef4444!important}
+.xp{display:flex;align-items:center;gap:8px;font-size:.7rem;font-weight:700;color:var(--mu)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0f172a;font-weight:800;font-size:.85rem;transition:transform .15s}
+.act:active:not(:disabled){transform:scale(.95)}.act:disabled{opacity:.45;cursor:not-allowed}
+.act small{font-size:.66rem;font-weight:600;opacity:.75}.act i{font-style:normal;font-size:1.3rem}
+
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes jump{40%{transform:translateY(-22px) scale(1.1)}}
+@keyframes wander{0%,100%{transform:translate(0,0)}33%{transform:translate(9px,-4px)}66%{transform:translate(-8px,5px)}}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@keyframes bob{50%{transform:translate(-50%,-5px)}}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cards{grid-template-columns:repeat(3,1fr);gap:10px}
+.card{padding:8px;gap:6px;border-radius:18px}
+.card.warn{box-shadow:inset 0 0 0 2px #fca5a5,var(--sh)}
+.tile{height:64px;border-radius:12px}.tile svg, .tile img{width:46px;height:46px;image-rendering:pixelated}
+.card b{font-size:.85rem}.card small{font-size:.72rem}
+.tabs{display:flex;gap:8px;align-items:center}
+.tab{padding:7px 12px;border-radius:99px;background:var(--tk);font-size:.8rem;font-weight:700}
+.tab.on{background:var(--pr);color:#fff}
+.sort{margin-left:auto;font-size:.75rem;color:var(--mu);font-weight:700}
+.field{inset:0 0 250px 0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.field::-webkit-scrollbar{display:none}
+.page{flex:none;width:100%;height:100%;position:relative;scroll-snap-align:center}
+.dots{display:flex;gap:7px;align-items:center;padding:0 12px;height:36px;margin-top:6px;border-radius:99px;background:rgba(15,23,42,.35)}
+.dots button{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.55);padding:0}
+.dots .al{background:#ef4444}.dots .on{width:22px;background:#fff}
+.panel{min-height:0;height:240px;gap:8px;align-content:start}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{padding:9px 6px;border-radius:12px;background:var(--tk);font-size:.74rem;font-weight:800}.tool:disabled{opacity:.5;cursor:not-allowed}
+.nav{width:30px;height:30px;border-radius:10px;background:var(--tk);font-weight:800;align-self:center}
+.ph em{margin-left:auto}
+.empty{padding-top:14px}
+.scr{opacity:0;pointer-events:none;transform:scale(.96)}
+.farm{transform:scale(1.05)}
+.app[data-scr=home] .home,.app[data-scr=list] .list,.app[data-scr=farm] .farm,.app[data-scr=perfil] .perfil{opacity:1;pointer-events:auto;transform:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}
+.chip2{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:var(--sf);box-shadow:var(--sh);font-weight:700;font-size:.85rem}
+.chip2 em{font-style:normal;font-size:.65rem;color:var(--mu);background:var(--tk);padding:2px 7px;border-radius:99px}
+.chip2:disabled{opacity:.7;cursor:not-allowed}
+.row{display:flex;align-items:center;justify-content:space-between}
+.see{color:var(--pr);font-weight:800;font-size:.85rem}
+.list{overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.lh{display:flex;align-items:center;gap:12px}
+.yard{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);height:300px;padding:8px;border-radius:26px;border:3px solid #fff;box-shadow:var(--sh);background:radial-gradient(circle at 0 0,#15803d 0,transparent 30%),radial-gradient(circle at 100% 100%,#0e7490 0,transparent 30%),repeating-conic-gradient(#74d68a 0 25%,#68cb7f 0 50%) 0 0/40px 40px}
+.ym{position:relative;display:grid;place-items:center;border-radius:16px;min-height:64px;transition:background .2s}
+.ym:active{background:rgba(255,255,255,.25)}
+.yw{position:relative;animation:wander var(--d) ease-in-out infinite}
+.ys{width:62px;height:62px;display:block;animation:idle 1.6s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(21,128,61,.3))}
+.ym.needy .ys{filter:saturate(.5) drop-shadow(0 5px 0 rgba(21,128,61,.3))}
+.ym .tag{bottom:8px}
+.ym.needy .badge{display:grid}
+.ym.empty{border:3px dashed rgba(255,255,255,.6);color:#fff;font-size:1.6rem;font-weight:800}
+.cw{position:relative}.cw .card{width:100%}
+.star{position:absolute;top:2px;right:2px;width:40px;height:40px;border-radius:50%;font-size:1.05rem;color:#cbd5e1;display:grid;place-items:center}
+.star.on{color:#f59e0b}
+.sub{font-size:.75rem;color:var(--mu);font-weight:600}
+.note{position:absolute;left:16px;right:16px;bottom:20px;background:#0f172a;color:#fff;padding:10px 14px;border-radius:14px;font-weight:700;font-size:.85rem;text-align:center;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;z-index:30}
+.note.show{opacity:1;transform:none}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px}.pill .ic{width:18px;height:18px;color:#d97706}
+.home{gap:16px}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:16px;background:#dcfce7;display:grid;place-items:center;flex:none}
+.av svg, .av img{width:34px;height:34px;image-rendering:pixelated}
+.av.big{width:64px;height:64px;border-radius:20px}
+.av.big svg, .av.big img{width:46px;height:46px;image-rendering:pixelated}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tl{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;color:var(--tx)}
+.tl:disabled{cursor:not-allowed}
+.tb{position:relative;width:100%;max-width:72px;aspect-ratio:1;border-radius:20px;background:var(--c);border:2px solid var(--b);display:grid;place-items:center;color:#0f172a}
+.tb i{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.hero{position:relative;flex:1;min-height:300px;display:flex;flex-direction:column}
+.hero .alert{position:absolute;top:12px;left:12px;right:12px;width:auto;z-index:3;background:rgba(255,255,255,.95);color:#78350f;border-radius:99px;padding:9px 14px;font-size:.85rem;box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.hero .alert.ok{background:rgba(255,255,255,.95);color:#14532d}
+.yard{flex:1;height:auto;padding:58px 8px 8px;border:none;border-radius:24px;box-shadow:var(--sh);background:radial-gradient(circle at 0 0,rgba(22,163,74,.5) 0,transparent 32%),radial-gradient(circle at 100% 100%,rgba(14,116,144,.38) 0,transparent 32%),repeating-conic-gradient(#8ae3a4 0 25%,#7fdb9b 0 50%) 0 0/40px 40px}
+.ys{width:clamp(56px,17vw,76px);height:auto;aspect-ratio:1}
+.ym .tag.pix{font-family:Outfit,system-ui,sans-serif;font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px}
+.mon .tag{font-size:.6rem}
+.dock{margin:auto auto 0}
+.pcard{display:flex;align-items:center;gap:14px;background:var(--sf);border-radius:24px;box-shadow:var(--sh);padding:16px}
+.pcard b{font-size:1.15rem;font-weight:800}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pstats>div{background:var(--sf);border-radius:18px;box-shadow:var(--sh);padding:14px 8px;text-align:center}
+.pstats b{display:block;font-size:1.3rem;font-weight:800}.pstats small{color:var(--mu);font-size:.75rem;font-weight:600}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:18px;background:var(--sf);box-shadow:var(--sh)}
+.prow .tb{width:48px;height:48px;border-radius:16px;flex:none}
+.prow b{display:block;font-size:.95rem}.prow small{color:var(--mu);font-size:.78rem}.prow:disabled{cursor:not-allowed}
+.ctag{margin-left:auto;font-size:.68rem;font-weight:800;color:var(--mu);background:var(--tk);padding:3px 8px;border-radius:99px}
+
+/* Modals */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,24,30,.65);backdrop-filter:blur(6px);z-index:100;justify-content:center;align-items:center;padding:16px}
+.modal-box{background:var(--sf);border-radius:24px;padding:22px;max-width:340px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.modal-box h3{font-size:1.15rem;font-weight:800;color:var(--tx)}
+.modal-box p{font-size:.8rem;color:var(--mu)}
+.modal-box textarea, .modal-box input{width:100%;background:var(--tk);color:var(--tx);border:1px solid #cbd5e1;border-radius:12px;padding:10px;font-size:.8rem}
+.btn-modal{width:100%;padding:12px;border:none;border-radius:14px;font-weight:800;font-size:.85rem;cursor:pointer}
+.btn-modal-primary{background:var(--pr);color:#fff}
+.btn-modal-cancel{background:var(--tk);color:var(--mu)}
+.btn-apk-dl{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:12px 18px;border-radius:16px;font-weight:800;font-size:.85rem;text-decoration:none;box-shadow:var(--sh);width:100%}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-farm" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/></symbol><symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6"/></symbol></svg>
+<main class="app" id="app" data-scr="home">
+
+<section class="scr home" id="home">
+  <header class="top"><div class="who"><span class="av" id="av"></span><div><h1>Olá, Treinador</h1><p>Sua fazenda tem <span id="cnt"></span> Bitmons</p></div></div><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="coin"></span></span></header>
+  <div class="tiles">
+    <button class="tl" onclick="note('Missões diárias em breve!')"><span class="tb" style="--c:#ede9fe;--b:#a5b4fc"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><i></i></span>Missões</button>
+    <button class="tl" onclick="scr('list')"><span class="tb" style="--c:#dbeafe;--b:#93c5fd"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><i></i></span>Coleção</button>
+    <button class="tl" onclick="note('Loja de itens e sementes em breve!')"><span class="tb" style="--c:#fce7f3;--b:#f9a8d4"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><i></i></span>Loja</button>
+    <button class="tl" onclick="openTransferModal()"><span class="tb" style="--c:#d1fae5;--b:#6ee7b7"><svg class="ic" aria-hidden="true"><use href="#i-transfer"/></svg></span>Transferir</button>
+  </div>
+  <div class="row"><h2>Minha equipe</h2><button class="see" id="seeAll"></button></div>
+  <div class="hero"><button class="alert" id="alert"></button><div class="yard" id="yard"></div></div>
+  <nav class="dock" aria-label="Navegação">
+    <button class="on" aria-label="Início"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></button>
+    <button id="goFarm" aria-label="Fazenda"><svg class="ic" aria-hidden="true"><use href="#i-farm"/></svg></button>
+    <button id="goPerfil" aria-label="Perfil"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></button>
+  </nav>
+</section>
+
+<section class="scr list" id="list" inert>
+  <div class="lh"><button class="back" id="backList" aria-label="Voltar para o início">←</button><div><h2>Todos os Bitmons</h2><p class="sub" id="teamCnt"></p></div></div>
+  <div class="tabs"><button class="tab on" data-f="all">Todos</button><button class="tab" data-f="need" id="tabNeed">Cuidado</button><button class="sort" id="sort"></button></div>
+  <div class="cards" id="cardsAll"></div>
+</section>
+
+<section class="scr list perfil" id="perfil" inert>
+  <div class="lh"><button class="back" id="backPerfil" aria-label="Voltar para o início">←</button><h2>Perfil</h2></div>
+  <div class="pcard"><span class="av big" id="av2"></span><div><b>Treinador</b><p class="sub">Fazenda Bitmon</p></div></div>
+  <div class="pstats"><div><b id="ps1"></b><small>Bitmons</small></div><div><b id="ps2"></b><small>Na equipe</small></div><div><b class="coin"></b><small>Moedas</small></div></div>
+  <button class="prow" onclick="openTransferModal()"><span class="tb" style="--c:#d1fae5;--b:#6ee7b7"><svg class="ic" aria-hidden="true"><use href="#i-transfer"/></svg></span><span><b>Transferir Bitmon</b><small>Troca 4G, QR Code ou LAN</small></span><span class="ctag" style="background:#dcfce7;color:#14532d">Ativo</span></button>
+  <a href="/download/bitmon.apk" download="bitmon.apk" class="btn-apk-dl">📱 Baixar App Android (.apk)</a>
+</section>
+
+<p class="note" id="note" role="status"></p>
+
+<section class="scr farm" id="farm" inert>
+  <div class="hud"><button class="back" id="back" aria-label="Voltar para o início">←</button><div class="dots" id="dots"></div><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="coin"></span></span></div>
+  <div class="field" id="field"></div>
+  <div class="pop" id="pop"></div>
+  <div class="panel" id="panel"></div>
+</section>
+
+<!-- Modal de Transferência (Relay 4G e QR) -->
+<div id="transferModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🚀 Transferência &amp; Trocas</h3>
+    <p>Deposite na nuvem para passar a outro celular (4G) ou conecte via QR Code.</p>
+    
+    <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+      <button class="btn-modal btn-modal-primary" onclick="openRelayDeposit()">📤 Depositar na Nuvem 4G</button>
+      <button class="btn-modal" style="background:#e0e7ff;color:#3730a3;" onclick="openRelayClaim()">📥 Resgatar com Código 4G</button>
+      <button class="btn-modal" style="background:var(--tk);color:var(--tx);" onclick="openQRModal()">📡 Ver QR Code</button>
+      <button class="btn-modal" style="background:#0284c7;color:#fff;" onclick="openScannerModal()">📷 Escanear QR Code com Câmera</button>
+    </div>
+    <button class="btn-modal btn-modal-cancel" onclick="closeModal('transferModal')">Fechar</button>
+  </div>
+</div>
+
+<!-- Modal QR Code -->
+<div id="qrModal" class="modal-overlay">
+  <div class="modal-box" style="text-align:center;">
+    <h3>📡 QR Code do Bitmon</h3>
+    <div style="background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:10px auto;border:2px solid #e2e8f0;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
+      <img id="qrImage" src="/api/qrcode" alt="QR Code" style="width:200px;height:200px;display:block;">
+    </div>
+    <p style="font-size:0.85rem;color:#64748b;margin-bottom:8px;">Aponte o app Android ou câmera para restaurar:</p>
+    <textarea id="exportB64" readonly rows="2" style="font-size:0.75rem;margin-bottom:8px;"></textarea>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-modal btn-modal-primary" onclick="copyB64()">📋 Copiar Código</button>
+      <button class="btn-modal" style="background:#0284c7;color:#fff;" onclick="openScannerModal()">📷 Abrir Câmera</button>
+      <button class="btn-modal btn-modal-cancel" onclick="closeModal('qrModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Leitor de QR Code (Câmera) -->
+<div id="scannerModal" class="modal-overlay">
+  <div class="modal-box" style="text-align:center;max-width:380px;">
+    <h3>📷 Leitor de QR Code</h3>
+    <p style="font-size:0.85rem;color:#64748b;">Aponte para o QR Code na tela do PC ou envie uma foto:</p>
+    <div style="position:relative;width:100%;height:240px;background:#0f172a;border-radius:12px;overflow:hidden;margin:10px 0;">
+      <video id="qrVideo" playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+      <div id="scanTarget" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:160px;height:160px;border:2px dashed #38bdf8;border-radius:12px;pointer-events:none;"></div>
+    </div>
+    <div id="scanStatus" style="font-size:0.85rem;font-weight:600;color:#0ea5e9;min-height:20px;margin-bottom:10px;">Iniciando câmera...</div>
+    <input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleQRFileInput(event)">
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-modal" style="background:#475569;color:#fff;" onclick="$('#qrFileInput').click()">📁 Escolher Foto</button>
+      <button class="btn-modal btn-modal-cancel" onclick="closeScannerModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Relay Resgate -->
+<div id="claimModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>☁️ Resgatar Bitmon 4G</h3>
+    <p>Digite o código de 6 dígitos fornecido:</p>
+    <input type="text" id="tradeCodeInput" placeholder="Ex: 834-291" maxlength="7" style="text-align:center;font-size:1.1rem;font-weight:bold;letter-spacing:2px;">
+    <button class="btn-modal btn-modal-primary" onclick="submitClaimRelay()">Resgatar Agora</button>
+    <button class="btn-modal btn-modal-cancel" onclick="closeModal('claimModal')">Voltar</button>
+  </div>
+</div>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const blob=(o,f,b,x='')=>`<path fill="${o}" d="M5 3h6v1h2v2h1v5h-1v2h-2v1H5v-1H3v-2H2V6h1V4h2V3z"/><path fill="${f}" d="M5 4h6v1h2v6h-2v1H5v-1H3V5h2V4z"/><path fill="${b}" d="M6 8h4v3H6z"/><path fill="#0f172a" d="M5 6h1v2H5zm5 0h1v2h-1z"/><path fill="#fff" d="M5 6h1v1H5zm5 0h1v1h-1z"/>${x}`;
+const SP={
+ draco:`<path fill="#15803d" d="M5 2h6v1h1v4h2v3h-2v4h-2v-2H6v2H4v-4H2V7h2V3h1V2z"/><path fill="#4ade80" d="M5 3h6v4h2v2h-2v3H9v-2H7v2H5V9H3V7h2V3z"/><path fill="#bbf7d0" d="M6 7h4v3H6z"/><path fill="#0f172a" d="M5 4h1v2H5zm5 0h1v2h-1z"/><path fill="#ef4444" d="M6 4h1v1H6zm3 0h1v1H9z"/><path fill="#15803d" d="M13 10h2v2h-2z"/><path fill="#4ade80" d="M13 10h1v1h-1z"/>`,
+ pudim:blob('#be185d','#f9a8d4','#fce7f3','<path fill="#be185d" d="M4 1h2v2H4zm6 0h2v2h-2z"/>'),
+ nimbo:blob('#1d4ed8','#93c5fd','#dbeafe','<path fill="#1d4ed8" d="M6 1h4v2H6z"/>'),
+ faisca:blob('#a16207','#fde047','#fef9c3','<path fill="#a16207" d="M4 0h2v3H4zm6 0h2v3h-2z"/><path fill="#ef4444" d="M3 9h2v1H3zm8 0h2v1h-2z"/>')
+};
+
+const svg=(p,c='')=>{
+  if (p.sprite_uri) {
+    return `<img src="${p.sprite_uri}" class="${c}" alt="${p.name}">`;
+  }
+  return `<svg class="${c}" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="${p.name}">${SP[p.kind]||SP.draco}</svg>`;
+};
+
+const SL=[[27,24],[73,28],[27,50],[73,54],[27,76],[73,80]];
+const names=['Draco','Pudim','Nimbo','Faísca','Brasa','Musgo','Lúmen','Tico','Bolota','Raio','Névoa','Cacau','Pipoca','Fumaça','Gelo','Mel','Trovão','Jujuba','Orvalho','Sombra'];
+const kinds=['draco','pudim','nimbo','faisca'],tiles={draco:'#dcfce7',pudim:'#fce7f3',nimbo:'#dbeafe',faisca:'#fef9c3'};
+const seed=[[75,85,90,60,39],[40,70,80,20,12],[20,60,50,80,8],[85,10,60,40,21]];
+let pets=names.map((n,i)=>{const k=kinds[i%4],s=i<4?seed[i]:[30+(i*37)%70,20+(i*53)%80,25+(i*29)%75,(i*41)%100,3+(i*7)%40],q=SL[i%6];
+ return{id:'m'+i,kind:k,name:n,tile:tiles[k],pasto:Math.floor(i/6),team:i<6,x:q[0],y:q[1],d:(5+i%4)+'s',fome:s[0],energia:s[1],feliz:s[2],xp:s[3],level:s[4]}});
+
+const P=id=>pets.find(p=>p.id===id);
+const NP=Math.max(1, Math.ceil(pets.length/6)),SORTS=['Cuidado','Nível','Nome'];
+
+function mood(p){
+ if(p.fome<25)return{t:'Com muita fome',i:'🍖',w:1};
+ if(p.energia<20)return{t:'Exausto',i:'💤',w:1};
+ if(p.feliz<30)return{t:'Triste',i:'😢',w:1};
+ return{t:p.feliz>=70?'Feliz':'Tranquilo',i:''};
+}
+const needy=p=>!!mood(p).w,worst=p=>Math.min(p.fome,p.energia,p.feliz);
+let nt,origin='home',sel=null,tm,st,coins=120,filter='all',sortM=0,page=0,tk=0;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function buildFarm(){
+ let h='';
+ for(let g=0;g<NP;g++){
+  h+=`<div class="page">`;
+  for(let i=0;i<10;i++)h+=`<svg class="deco" style="left:${(i*37+g*23)%90+3}%;top:${(i*53+g*31)%88+3}%" viewBox="0 0 5 5" shape-rendering="crispEdges"><path fill="#d9f99d" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/></svg>`;
+  pets.filter(p=>p.pasto===g).forEach(p=>h+=`<button class="mon" data-mon="${p.id}" style="left:${p.x}%;top:${p.y}%;--d:${p.d}" aria-label="${p.name}"><div class="plot"></div><div class="wrap"><div class="bubble"></div><div class="badge"></div>${svg(p,'sp')}</div><span class="tag pix">${p.name}</span></button>`);
+  h+='</div>';
+ }
+ $('#field').innerHTML=h;
+}
+
+function render(){
+ pets.forEach(p=>['fome','energia','feliz','xp'].forEach(k=>p[k]=Math.max(0,Math.min(100,p[k]))));
+ const nl=pets.filter(needy).sort((a,b)=>worst(a)-worst(b));
+ document.querySelectorAll('.coin').forEach(e=>e.textContent=coins);
+ $('#cnt').textContent=pets.length;
+ const al=$('#alert');al.className='alert'+(nl.length?'':' ok');al.dataset.id=nl.length?nl[0].id:'';
+ al.innerHTML=nl.length?`<span>⚠️</span><span>${nl.length>1?nl.length+' Bitmons precisam de você':nl[0].name+': '+mood(nl[0]).t.toLowerCase()}</span><span>›</span>`:`<span>💚</span><span>Todos os Bitmons estão bem</span>`;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.f===filter));
+ $('#tabNeed').textContent=`Cuidado (${nl.length})`;
+ $('#sort').textContent='↕ '+SORTS[sortM];
+ const card=p=>`<button class="card${needy(p)?' warn':''}" data-card="${p.id}"><div class="tile" style="background:${p.tile}">${svg(p)}</div><div><b>${p.name}</b><small>Nv ${p.level} ${mood(p).i||'💚'}</small></div></button>`;
+ const team6=pets.filter(p=>p.team).slice(0,6);
+ $('#yard').innerHTML=Array.from({length:6},(_,i)=>{const p=team6[i];return p?`<button class="ym${needy(p)?' needy':''}" data-card="${p.id}" aria-label="${p.name}, ${mood(p).t}"><div class="yw" style="--d:${5+i%4}s"><div class="badge">${mood(p).i}</div>${svg(p,'ys')}</div><span class="tag pix">${p.name}</span></button>`:`<button class="ym empty" data-empty aria-label="Adicionar à equipe"><span>+</span></button>`}).join('');
+ $('#teamCnt').textContent='★ fixa na equipe · '+team6.length+'/6';
+ $('#av').innerHTML=$('#av2').innerHTML=svg(team6[0]||pets[0]);
+ $('#ps1').textContent=pets.length;$('#ps2').textContent=team6.length;
+ const lcard=p=>`<div class="cw">${card(p)}<button class="star${p.team?' on':''}" data-star="${p.id}" aria-pressed="${p.team}" aria-label="${p.team?'Tirar da equipe':'Colocar na equipe'}">★</button></div>`;
+ $('#seeAll').textContent=`Ver todos (${pets.length}) ›`;
+ let l=filter==='need'?nl:pets.slice();
+ if(sortM===1)l.sort((a,b)=>b.level-a.level);else if(sortM===2)l.sort((a,b)=>a.name.localeCompare(b.name));else if(filter!=='need')l.sort((a,b)=>needy(b)-needy(a));
+ $('#cardsAll').innerHTML=l.length?l.map(lcard).join(''):'<p class="empty" style="grid-column:1/-1;text-align:center">Nenhum Bitmon precisa de cuidado 💚</p>';
+ pets.forEach(p=>{const el=$(`[data-mon="${p.id}"]`);if(!el)return;const m=mood(p);
+  el.classList.toggle('on',sel===p.id);el.classList.toggle('needy',!!m.i);el.querySelector('.badge').textContent=m.i;});
+ $('#dots').innerHTML=Array.from({length:NP},(_,i)=>`<button class="${i===page?'on':pets.some(p=>p.pasto===i&&needy(p))?'al':''}" data-dot="${i}" aria-label="Pasto ${i+1}"></button>`).join('');
+ panel();
+}
+
+function panel(){
+ const p=sel&&P(sel),el=$('#panel'),nn=pets.filter(needy).length,hu=pets.filter(q=>q.fome<50),cost=hu.length*5;
+ const tools=`<div class="tools"><button class="tool" data-t="next" ${nn?'':'disabled'}>${nn?`⚠️ Próximo que precisa (${nn})`:'💚 Todos bem'}</button><button class="tool" data-t="feedall" ${hu.length&&coins>=cost?'':'disabled'}>${hu.length?`🍖 Alimentar ${hu.length} · 🪙${cost}`:'🍖 Ninguém com fome'}</button></div>`;
+ if(!p){el.innerHTML=tools+'<p class="empty">Toque em um Bitmon para cuidar dele</p>';return}
+ const st=(i,k,c)=>`<div class="st${p[k]<25?' low':''}"><span aria-hidden="true">${i}</span><div class="bar"><b style="width:${p[k]}%;background:${c}"></b></div><span>${p[k]}</span></div>`;
+ el.innerHTML=tools+`<div class="ph"><b>${p.name}</b><span class="lvl">Nv ${p.level}</span><em>${mood(p).t}</em><button class="nav" data-nav="-1" aria-label="Anterior">‹</button><button class="nav" data-nav="1" aria-label="Próximo">›</button></div>
+ <div class="mn">${st('🍖','fome','#f97316')}${st('⚡','energia','#10b981')}${st('💖','feliz','#f43f5e')}</div>
+ <div class="xp">XP<div class="bar"><b style="width:${p.xp}%;background:#8b5cf6"></b></div>${p.xp}/100</div>
+ <div class="acts">
+  <button class="act" data-act="feed" style="background:#fed7aa" ${p.fome>=100?'disabled':''}><i>🍖</i>Alimentar<small>${p.fome>=100?'Já está cheio':'+20'}</small></button>
+  <button class="act" data-act="play" style="background:#a5f3fc" ${p.energia<15?'disabled':''}><i>⚽</i>Brincar<small>${p.energia<15?'Sem energia':'+25 XP'}</small></button>
+  <button class="act" data-act="rest" style="background:#ddd6fe" ${p.energia>=100?'disabled':''}><i>💤</i>Dormir<small>${p.energia>=100?'Descansado':'Recarrega'}</small></button></div>`;
+}
+
+function say(t){
+ const el=$(`[data-mon="${sel}"]`);if(!el)return;
+ const b=el.querySelector('.bubble'),s=el.querySelector('.sp, img');
+ b.textContent=t;b.classList.add('show');
+ if(s){s.classList.remove('jump');void s.offsetWidth;s.classList.add('jump');}
+ clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('show'),2000);
+}
+
+async function act(k){
+ const p=sel&&P(sel);if(!p)return;
+ if(k==='feed'){p.fome+=20;p.feliz+=5;say('Nham nham! 🍖')}
+ if(k==='rest'){p.energia=100;say('Energia cheia! ⚡')}
+ if(k==='play'){
+  p.energia-=15;p.feliz+=15;p.xp+=25;coins+=3;
+  if(p.xp>=100){p.xp-=100;p.level++;const o=$('#pop');o.textContent=`${p.name} chegou ao nível ${p.level}! 🎉`;o.classList.remove('go');void o.offsetWidth;o.classList.add('go');say('Mais forte! 💪')}
+  else say('Divertido! ⚽');
+ }
+ render();
+
+ const actionMap = { feed: 'feed', play: 'play', rest: 'sleep' };
+ try {
+  await fetch('/api/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: actionMap[k] || k })
+  });
+ } catch(e){}
+}
+
+function feedAll(){
+ const h=pets.filter(q=>q.fome<50),c=h.length*5;if(!h.length||coins<c)return;
+ coins-=c;h.forEach(q=>{q.fome+=20;q.feliz+=5});
+ if(sel&&h.includes(P(sel)))say('Nham nham! 🍖');
+ render();
+}
+
+function nextNeed(){
+ const l=pets.filter(needy);if(!l.length)return;
+ const cur=sel?pets.indexOf(P(sel)):-1,n=l.find(p=>pets.indexOf(p)>cur)||l[0];
+ sel=n.id;goPage(n.pasto,true);render();
+}
+
+function goPage(i,smooth){page=i;const f=$('#field');f.scrollTo({left:i*f.clientWidth,behavior:smooth&&!reduce?'smooth':'auto'})}
+function note(t){const e=$('#note');e.textContent=t;e.classList.add('show');clearTimeout(nt);nt=setTimeout(()=>e.classList.remove('show'),2200)}
+
+function toggleTeam(id){
+ const p=P(id);
+ if(!p.team&&pets.filter(q=>q.team).length>=6){note('Equipe cheia: tire alguém antes de adicionar');return}
+ p.team=!p.team;render();
+}
+
+function scr(n){
+ $('#app').dataset.scr=n;
+ ['home','list','farm','perfil'].forEach(k=>{const el=$('#'+k);if(el)el.inert=n!==k});
+ document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('on'));
+ if(n==='home')$('.dock button:first-child').classList.add('on');
+ if(n==='farm')$('#goFarm').classList.add('on');
+ if(n==='perfil')$('#goPerfil').classList.add('on');
+}
+
+function openFarm(id,from){
+ const cur=$('#app').dataset.scr;if(cur!=='farm')origin=cur;
+ sel=id;if(id)page=P(id).pasto;
+ scr('farm');goPage(page,false);render();
+ if(!id||!from||reduce)return;
+ const sp=$(`[data-mon="${id}"] .sp, [data-mon="${id}"] img`),to=sp?sp.getBoundingClientRect():null;
+ if(!to)return;
+ sp.style.visibility='hidden';
+ const c=document.createElement('div');
+ c.style.cssText=`position:fixed;z-index:20;pointer-events:none;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
+ c.innerHTML=svg(P(id));if(c.firstChild)c.firstChild.style.cssText='width:100%;height:100%';
+ document.body.appendChild(c);
+ c.animate([{},{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'}],{duration:480,easing:'cubic-bezier(.3,1,.4,1)',fill:'forwards'})
+  .onfinish=()=>{sp.style.visibility='';c.remove()};
+}
+
+const pick=e=>{const b=e.target.closest('[data-card]');if(b)openFarm(b.dataset.card,b.querySelector('svg, img').getBoundingClientRect())};
+$('#yard').onclick=e=>{if(e.target.closest('[data-empty]'))scr('list');else pick(e)};
+$('#cardsAll').onclick=e=>{const s=e.target.closest('[data-star]');if(s)toggleTeam(s.dataset.star);else pick(e)};
+$('#seeAll').onclick=()=>scr('list');
+$('#goPerfil').onclick=()=>scr('perfil');
+$('#backPerfil').onclick=()=>scr('home');
+$('#backList').onclick=()=>scr('home');
+$('#alert').onclick=e=>{const id=e.currentTarget.dataset.id;if(id)openFarm(id)};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)filter=b.dataset.f;else sortM=(sortM+1)%3;render()};
+$('#goFarm').onclick=()=>openFarm(null);
+$('#back').onclick=()=>{sel=null;scr(origin);render()};
+$('#dots').onclick=e=>{const b=e.target.closest('[data-dot]');if(!b)return;const i=+b.dataset.dot;goPage(i,true);if(sel&&P(sel).pasto!==i)sel=null;render()};
+$('#field').onclick=e=>{
+ const m=e.target.closest('[data-mon]');
+ if(!m){sel=null;render();return}
+ if(sel===m.dataset.mon){P(sel).feliz+=5;say('Adorou o carinho! 💚')}else sel=m.dataset.mon;
+ render();
+};
+$('#field').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{
+ const f=$('#field'),i=Math.round(f.scrollLeft/f.clientWidth);
+ if(i!==page||(sel&&P(sel).pasto!==i)){page=i;if(sel&&P(sel).pasto!==i)sel=null;render()}
+},120)});
+$('#panel').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.act)act(b.dataset.act);
+ else if(b.dataset.nav){const l=pets.filter(q=>q.pasto===P(sel).pasto),i=l.indexOf(P(sel));sel=l[(i+ +b.dataset.nav+l.length)%l.length].id;render()}
+ else if(b.dataset.t==='next')nextNeed();
+ else if(b.dataset.t==='feedall')feedAll();
+};
+
+/* Modais de Transferência */
+function openModal(id){const m=$('#'+id);if(m)m.style.display='flex'}
+function closeModal(id){const m=$('#'+id);if(m)m.style.display='none'}
+function openTransferModal(){openModal('transferModal')}
+async function openQRModal(){
+  closeModal('transferModal');
+  const p = sel ? P(sel) : pets[0];
+  try {
+    const res = await fetch('/api/checkout', { method: 'POST' });
+    if (res.ok) {
+      const blob = await res.blob();
+      const ab = await blob.arrayBuffer();
+      const bytes = new Uint8Array(ab);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      const b64 = btoa(binary);
+      $('#exportB64').value = b64;
+      $('#qrImage').src = '/api/qrcode?data=' + encodeURIComponent(b64);
+      syncBackendPet();
+    } else {
+      const b64 = (p && p.b64) ? p.b64 : ($('#exportB64').value || '');
+      if (b64) {
+        $('#exportB64').value = b64;
+        $('#qrImage').src = '/api/qrcode?data=' + encodeURIComponent(b64);
+      } else {
+        $('#qrImage').src = '/api/qrcode';
+      }
+    }
+  } catch(e) {
+    const b64 = (p && p.b64) ? p.b64 : ($('#exportB64').value || '');
+    if (b64) {
+      $('#exportB64').value = b64;
+      $('#qrImage').src = '/api/qrcode?data=' + encodeURIComponent(b64);
+    } else {
+      $('#qrImage').src = '/api/qrcode';
+    }
+  }
+  openModal('qrModal');
+}
+function openRelayClaim(){closeModal('transferModal');openModal('claimModal')}
+
+let videoStream = null;
+let scanInterval = null;
+
+async function openScannerModal() {
+  closeModal('qrModal');
+  closeModal('transferModal');
+  openModal('scannerModal');
+  $('#scanStatus').innerText = 'Iniciando câmera...';
+  
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      videoStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } }
+      });
+      const video = $('#qrVideo');
+      video.srcObject = videoStream;
+      await video.play();
+      $('#scanStatus').innerText = 'Aponte para o QR Code...';
+      startBarcodeDetection(video);
+    } catch(err) {
+      $('#scanStatus').innerText = 'Câmera não disponível. Use "Escolher Foto".';
+    }
+  } else {
+    $('#scanStatus').innerText = 'Navegador sem suporte a câmera direta.';
+  }
+}
+
+function closeScannerModal() {
+  if (videoStream) {
+    videoStream.getTracks().forEach(t => t.stop());
+    videoStream = null;
+  }
+  if (scanInterval) {
+    clearInterval(scanInterval);
+    scanInterval = null;
+  }
+  closeModal('scannerModal');
+}
+
+async function startBarcodeDetection(video) {
+  if ('BarcodeDetector' in window) {
+    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+    scanInterval = setInterval(async () => {
+      try {
+        const barcodes = await detector.detect(video);
+        if (barcodes && barcodes.length > 0) {
+          const raw = barcodes[0].rawValue;
+          if (raw) {
+            clearInterval(scanInterval);
+            scanInterval = null;
+            await processImportedCode(raw);
+          }
+        }
+      } catch(e) {}
+    }, 250);
+  } else {
+    $('#scanStatus').innerText = 'Use "Escolher Foto" para ler o QR Code.';
+  }
+}
+
+async function handleQRFileInput(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  $('#scanStatus').innerText = 'Analisando imagem...';
+  
+  if ('BarcodeDetector' in window) {
+    try {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      await img.decode();
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      const barcodes = await detector.detect(img);
+      if (barcodes && barcodes.length > 0) {
+        await processImportedCode(barcodes[0].rawValue);
+        return;
+      }
+    } catch(e) {}
+  }
+  
+  const manual = prompt('Não foi possível ler o QR code automaticamente da imagem. Cole o código Base64:');
+  if (manual) {
+    await processImportedCode(manual.trim());
+  }
+}
+
+async function processImportedCode(code) {
+  try {
+    $('#scanStatus').innerText = 'Importando Bitmon...';
+    const res = await fetch('/api/checkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: code
+    });
+    if (!res.ok) throw new Error(await res.text());
+    closeScannerModal();
+    alert('🎉 Bitmon importado com sucesso via QR Code!');
+    syncBackendPet();
+  } catch(e) {
+    alert('Erro ao importar Bitmon: ' + e.message);
+    $('#scanStatus').innerText = 'Erro: ' + e.message;
+  }
+}
+
+async function openRelayDeposit(){
+  closeModal('transferModal');
+  const p = sel ? P(sel) : pets[0];
+  try {
+    const res = await fetch('http://127.0.0.1:8082/api/relay/deposit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bitmon: p.b64 || '', ttl_minutes: 10 })
+    });
+    if(!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    alert(`🚀 BITMON DEPOSITADO NA NUVEM!\n• Código de Resgate: ${data.code}\n• Validade: 10 minutos`);
+  } catch(e) {
+    alert('Erro ao depositar na nuvem: ' + e.message);
+  }
+}
+
+async function submitClaimRelay(){
+  const code = $('#tradeCodeInput').value.trim();
+  if(!code) return alert('Digite o código de resgate.');
+  try {
+    const res = await fetch('http://127.0.0.1:8082/api/relay/claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    });
+    if(!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    closeModal('claimModal');
+    alert(`🎉 Bitmon resgatado com sucesso da nuvem!`);
+    syncBackendPet();
+  } catch(e) {
+    alert('Falha no resgate: ' + e.message);
+  }
+}
+
+function copyB64(){
+  const t = $('#exportB64');
+  t.select();
+  document.execCommand('copy');
+  alert('Código copiado!');
+}
+
+async function syncBackendPet(){
+  try {
+    const res = await fetch('/api/bitmon');
+    if(!res.ok) return;
+    const data = await res.json();
+    if(data && data.name){
+      let p0 = pets.find(p=>p.id==='server_pet'||p.id==='m0');
+      if(p0){
+        p0.name = data.name;
+        p0.level = data.level;
+        p0.fome = Math.max(0, 100 - (data.hunger || 0));
+        p0.energia = data.energy || 80;
+        p0.feliz = data.happiness || 80;
+        p0.xp = data.xp % 100;
+        if(data.sprite_data_uri) p0.sprite_uri = data.sprite_data_uri;
+      }
+      if(data.raw_base64) $('#exportB64').value = data.raw_base64;
+      render();
+    }
+  } catch(e){}
+}
+
+setInterval(()=>{tk++;pets.forEach(p=>{p.fome-=1;if(tk%2)p.energia-=1;if(p.fome<25)p.feliz-=2});render()},15000);
+buildFarm();scr('home');render();
+syncBackendPet();
+setInterval(syncBackendPet, 4000);
+</script>
+</body>
+</html>

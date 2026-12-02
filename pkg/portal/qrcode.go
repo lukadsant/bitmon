@@ -357,3 +357,29 @@ func RenderQRToTerminal(text string) (string, error) {
 
 	return sb.String(), nil
 }
+
+// RenderSVG gera um código SVG vetorial puro representando a matriz do QR Code
+func RenderSVG(text string) (string, error) {
+	grid, err := GenerateQR(text)
+	if err != nil {
+		return "", err
+	}
+
+	n := len(grid)
+	quiet := 4
+	total := n + quiet*2
+
+	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="240" height="240" shape-rendering="crispEdges">`, total, total))
+	sb.WriteString(`<rect width="100%" height="100%" fill="#ffffff"/>`)
+	for r := 0; r < n; r++ {
+		for c := 0; c < n; c++ {
+			if grid[r][c] {
+				sb.WriteString(fmt.Sprintf(`<rect x="%d" y="%d" width="1" height="1" fill="#000000"/>`, c+quiet, r+quiet))
+			}
+		}
+	}
+	sb.WriteString(`</svg>`)
+	return sb.String(), nil
+}
+

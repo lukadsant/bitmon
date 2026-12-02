@@ -71,12 +71,12 @@ Se você tem as ferramentas de linha de comando configuradas:
 O APK é gerado em:
 `app/build/outputs/apk/debug/app-debug.apk`
 
-### 2. Onde Baixar o APK Gerado:
-- **No Windows:** Já copiado diretamente para `C:\Users\lacky\Downloads\bitmon.apk`.
-- **Pelo Navegador do Celular:** Abra o `./bitmon portal <arquivo>`, escaneie o QR Code com a câmera do celular e toque no botão **"📱 Baixar App Nativo Android (.apk)"**.
+### 2. Como Instalar no Celular:
+- **Direto via USB (`adb`) ou Transferência Local:** Instale o arquivo gerado em `clients/android/app/build/outputs/apk/debug/app-debug.apk`.
+- **Pelo Navegador do Celular:** Abra o `./bitmon portal <arquivo>`, escaneie o QR Code com a câmera do celular e toque no botão **"📱 Baixar App Nativo Android (.apk)"** (você também pode definir a variável `BITMON_APK_PATH` para apontar para o APK).
 
 ### 3. Abrir no Android Studio (Opcional - Para editar layouts visuais)
-1. Abra o **Android Studio** no Windows.
-2. Selecione **Open** e aponte para a pasta `clients/android/` (ou `\\wsl$\Ubuntu\home\lukadsant\wslcode\bitmon\clients\android`).
+1. Abra o **Android Studio**.
+2. Selecione **Open** e aponte para a pasta `clients/android/` dentro do repositório clonado.
 3. Conecte seu smartphone via USB com Depuração USB ativa ou inicie um emulador.
 4. Clique em **Run 'app'** (`Shift + F10`).

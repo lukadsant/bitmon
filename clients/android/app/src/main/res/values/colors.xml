@@ -70,4 +70,54 @@
     <color name="nav_bg">#F4F5F8</color>
     <color name="nav_active">#7B61FF</color>
     <color name="nav_inactive">#8C93A0</color>
+
+    <!-- Game Visual References (bitmoncamp, bitmonlist, bitmondetalhe) -->
+    <color name="game_violet_bg">#24153B</color>
+    <color name="game_violet_surface">#341F52</color>
+    <color name="game_violet_card">#452A6D</color>
+    <color name="game_violet_card_locked">#1E1231</color>
+    <color name="game_violet_border">#6A43A6</color>
+    <color name="game_spotlight">#5C3699</color>
+    <color name="game_spotlight_bright">#8A57DF</color>
+
+    <!-- Elemental Badges -->
+    <color name="elem_fire">#FF5722</color>
+    <color name="elem_water">#03A9F4</color>
+    <color name="elem_electric">#FFC107</color>
+    <color name="elem_grass">#4CAF50</color>
+    <color name="elem_rock">#8D6E63</color>
+    <color name="elem_dragon">#9C27B0</color>
+    <color name="elem_ice">#00BCD4</color>
+    <color name="elem_poison">#E91E63</color>
+
+    <!-- Camp Woodland Tones -->
+    <color name="camp_grass_light">#5FA034</color>
+    <color name="camp_grass_dark">#3B6C20</color>
+    <color name="camp_soil_path">#C89D66</color>
+    <color name="camp_soil_dark">#8B6134</color>
+    <color name="camp_banner_warn">#EF4444</color>
+    <color name="camp_banner_warn_bg">#7F1D1D</color>
+
+    <!-- Bitmon Farm Template Design Tokens -->
+    <color name="tmpl_bg">#F3F5F9</color>
+    <color name="tmpl_sf">#FFFFFF</color>
+    <color name="tmpl_tx">#1E293B</color>
+    <color name="tmpl_mu">#64748B</color>
+    <color name="tmpl_pr">#6366F1</color>
+    <color name="tmpl_tk">#E2E8F0</color>
+    <color name="tmpl_alert_warn_bg">#FEF3C7</color>
+    <color name="tmpl_alert_warn_tx">#78350F</color>
+    <color name="tmpl_alert_ok_bg">#DCFCE7</color>
+    <color name="tmpl_alert_ok_tx">#14532D</color>
+    <color name="tmpl_yard_grass">#86EFAC</color>
+    <color name="tmpl_yard_grass_dark">#4ADE80</color>
+    <color name="tmpl_farm_meadow">#65A30D</color>
+    <color name="tmpl_farm_meadow_dark">#4D7C0F</color>
+    <color name="tmpl_act_feed">#FED7AA</color>
+    <color name="tmpl_act_play">#A5F3FC</color>
+    <color name="tmpl_act_rest">#DDD6FE</color>
+    <color name="tmpl_stat_fome">#F97316</color>
+    <color name="tmpl_stat_energia">#10B981</color>
+    <color name="tmpl_stat_feliz">#F43F5E</color>
+    <color name="tmpl_stat_xp">#8B5CF6</color>
 </resources>

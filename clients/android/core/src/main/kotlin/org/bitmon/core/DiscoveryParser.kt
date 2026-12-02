@@ -40,7 +40,7 @@ object DiscoveryParser {
         }
     }
 
-    private fun extractStringField(json: String, key: String): String? {
+    fun extractStringField(json: String, key: String): String? {
         val regex = Regex(""""$key"\s*:\s*"([^"]*)"""")
         return regex.find(json)?.groupValues?.get(1)
     }

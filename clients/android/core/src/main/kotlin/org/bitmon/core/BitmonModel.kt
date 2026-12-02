@@ -59,4 +59,46 @@ data class Bitmon(
         result = 31 * result + checksum.hashCode()
         return result
     }
+
+    /**
+     * Simula a passagem do tempo real na criatura (Tamagotchi Engine).
+     * Incrementa fome (+1 a cada 60s), drena energia (-1 a cada 180s)
+     * e reduz felicidade caso faminto.
+     * Não altera o estado se estiver em viagem (healthStatus == 3).
+     */
+    fun simulateTimePassage(nowUnixSec: Long = System.currentTimeMillis() / 1000): Bitmon {
+        if (healthStatus == 3) return this // HEALTH_IN_TRANSIT: criatura congelada em viagem
+        if (lastCareTimestamp <= 0L || nowUnixSec <= lastCareTimestamp) return this
+
+        val elapsedSec = nowUnixSec - lastCareTimestamp
+        if (elapsedSec < 30) return this // Evita jitter de frações de segundo
+
+        val minutes = (elapsedSec / 60).toInt()
+        if (minutes <= 0) return this
+
+        // +1 de fome a cada 60 segundos (até 100)
+        val newHunger = (hunger + minutes).coerceAtMost(100)
+
+        // -1 de energia a cada 180 segundos (3 minutos)
+        val energyLoss = (elapsedSec / 180).toInt()
+        val newEnergy = (energy - energyLoss).coerceAtLeast(0)
+
+        // Perda de felicidade se faminto (fome >= 75)
+        var newHappiness = happiness
+        if (newHunger >= 75) {
+            val happyLoss = (elapsedSec / 120).toInt()
+            newHappiness = (happiness - happyLoss).coerceAtLeast(0)
+        }
+
+        // Se fome extrema (>= 90), adoece
+        val newHealth = if (newHunger >= 90) 2 else healthStatus
+
+        return this.copy(
+            hunger = newHunger,
+            energy = newEnergy,
+            happiness = newHappiness,
+            healthStatus = newHealth,
+            lastCareTimestamp = nowUnixSec
+        )
+    }
 }

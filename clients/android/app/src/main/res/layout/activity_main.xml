@@ -2,39 +2,187 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_main">
+    android:background="@color/tmpl_bg">
 
-    <!-- 1. CARRIER DASHBOARD VIEW (Normal UI) -->
+    <!-- ========================================== -->
+    <!-- 1. SCREEN: HOME (Acampamento Bitmon Camp)   -->
+    <!-- ========================================== -->
     <RelativeLayout
-        android:id="@+id/carrierViewLayout"
+        android:id="@+id/screenHome"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_camp_woodland"
+        android:visibility="visible">
 
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="90dp">
+        <!-- Forest Perimeter Decors (Trees, Tents, Nature clearing) -->
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="100dp"
+            android:src="@drawable/camp_pine_trees"
+            android:scaleType="fitCenter" />
 
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentTop="true"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="105dp"
+            android:src="@drawable/camp_pine_trees"
+            android:scaleType="fitCenter" />
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="12dp"
+            android:src="@drawable/camp_tent"
+            android:scaleType="fitCenter" />
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/camp_pine_trees"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentBottom="true"
+            android:layout_marginStart="24dp"
+            android:layout_marginBottom="110dp"
+            android:text="🌿🍄"
+            android:textSize="24sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
+            android:layout_marginEnd="28dp"
+            android:layout_marginBottom="110dp"
+            android:text="🪵🌸"
+            android:textSize="24sp" />
+
+        <!-- Camp Gathering Center: Campfire & Cooking Pot -->
+        <ImageView
+            android:id="@+id/homeCampfireImage"
+            android:layout_width="74dp"
+            android:layout_height="74dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/camp_campfire"
+            android:scaleType="fitCenter"
+            android:alpha="0.95" />
+
+        <!-- Living Camp Clearing: Wandering Bitmon Creature -->
+        <RelativeLayout
+            android:id="@+id/homeCreatureContainer"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_centerInParent="true"
+            android:clickable="true"
+            android:focusable="true">
+
+            <!-- Speech Bubble -->
+            <TextView
+                android:id="@+id/homeSpeechBubble"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_centerHorizontal="true"
+                android:background="@drawable/bg_speech_bubble"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="No acampamento! 🏕️"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Creature Avatar Sprite (Graphics / PNG) -->
+            <ImageView
+                android:id="@+id/homeCreatureAvatarImage"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_centerInParent="true"
+                android:src="@drawable/sprite_mon_1"
+                android:scaleType="fitCenter"
+                android:visibility="visible" />
+
+            <!-- Creature Avatar Sprite (Emoji mode) -->
+            <TextView
+                android:id="@+id/homeCreatureAvatar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="🦎"
+                android:textSize="60sp"
+                android:visibility="gone" />
+
+            <!-- Mood Badge -->
+            <TextView
+                android:id="@+id/homeMoodBadge"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="22dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_badge_mood"
+                android:gravity="center"
+                android:text="💚"
+                android:textSize="14sp" />
+
+            <!-- Pixel Name Tag -->
+            <TextView
+                android:id="@+id/homeCreatureNameTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_centerHorizontal="true"
+                android:background="@drawable/bg_pill_white"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:text="Draco"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
+
+        <!-- Top Floating HUD: Trainer Info + Alert Banner -->
         <LinearLayout
+            android:id="@+id/homeTopHud"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_alignParentTop="true"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp">
 
-            <!-- 1. Top Header -->
+            <!-- Trainer Info Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingBottom="12dp">
+                android:paddingBottom="10dp">
 
-                <!-- Avatar Circle -->
                 <TextView
-                    android:id="@+id/avatarIcon"
+                    android:id="@+id/homeAvatar"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:background="@drawable/bg_avatar_circle"
@@ -50,1010 +198,1000 @@
                     android:paddingStart="12dp">
 
                     <TextView
+                        android:id="@+id/homeTrainerName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Olá, Treinador 👋"
-                        android:textColor="@color/text_primary"
+                        android:text="Treinador Ash"
+                        android:textColor="@color/tmpl_tx"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/homeTrainerLevel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Bitmon Mobile Carrier"
-                        android:textColor="@color/text_secondary"
+                        android:text="Nível 5 • Acampamento Bitmon"
+                        android:textColor="@color/tmpl_mu"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Status Pill -->
-                <TextView
-                    android:id="@+id/headerStatusPill"
+                <!-- Quick Theme Toggle Pill -->
+                <Button
+                    android:id="@+id/btnThemeQuickToggle"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_input_field"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill_white"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:text="🟢 Ativo"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- 2. Interactive Liquid Flasks / Vials (Fome, Energia, Feliz, XP) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:paddingBottom="16dp">
-
-                <!-- Flask 1: Fome (Saciado) -->
-                <LinearLayout
-                    android:id="@+id/flaskHunger"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <RelativeLayout
-                        android:layout_width="48dp"
-                        android:layout_height="64dp"
-                        android:background="@drawable/bg_liquid_flask_frame"
-                        android:clipChildren="true">
-
-                        <!-- Liquid Fill (Aligns to bottom) -->
-                        <View
-                            android:id="@+id/flaskHungerFill"
-                            android:layout_width="match_parent"
-                            android:layout_height="45dp"
-                            android:layout_alignParentBottom="true"
-                            android:background="@drawable/bg_liquid_orange" />
-
-                        <!-- Center Icon Overlay -->
-                        <TextView
-                            android:id="@+id/flaskHungerIcon"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="🍖"
-                            android:textSize="20sp" />
-                    </RelativeLayout>
-
-                    <TextView
-                        android:id="@+id/flaskHungerLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Fome"
-                        android:textColor="@color/text_primary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Flask 2: Energia -->
-                <LinearLayout
-                    android:id="@+id/flaskEnergy"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <RelativeLayout
-                        android:layout_width="48dp"
-                        android:layout_height="64dp"
-                        android:background="@drawable/bg_liquid_flask_frame"
-                        android:clipChildren="true">
-
-                        <View
-                            android:id="@+id/flaskEnergyFill"
-                            android:layout_width="match_parent"
-                            android:layout_height="55dp"
-                            android:layout_alignParentBottom="true"
-                            android:background="@drawable/bg_liquid_mint" />
-
-                        <TextView
-                            android:id="@+id/flaskEnergyIcon"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="⚡"
-                            android:textSize="20sp" />
-                    </RelativeLayout>
-
-                    <TextView
-                        android:id="@+id/flaskEnergyLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Energia"
-                        android:textColor="@color/text_primary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Flask 3: Felicidade -->
-                <LinearLayout
-                    android:id="@+id/flaskHappy"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <RelativeLayout
-                        android:layout_width="48dp"
-                        android:layout_height="64dp"
-                        android:background="@drawable/bg_liquid_flask_frame"
-                        android:clipChildren="true">
-
-                        <View
-                            android:id="@+id/flaskHappyFill"
-                            android:layout_width="match_parent"
-                            android:layout_height="50dp"
-                            android:layout_alignParentBottom="true"
-                            android:background="@drawable/bg_liquid_pink" />
-
-                        <TextView
-                            android:id="@+id/flaskHappyIcon"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="💖"
-                            android:textSize="20sp" />
-                    </RelativeLayout>
-
-                    <TextView
-                        android:id="@+id/flaskHappyLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Feliz"
-                        android:textColor="@color/text_primary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-
-                <!-- Flask 4: Experiência / Nível -->
-                <LinearLayout
-                    android:id="@+id/flaskXp"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <RelativeLayout
-                        android:layout_width="48dp"
-                        android:layout_height="64dp"
-                        android:background="@drawable/bg_liquid_flask_frame"
-                        android:clipChildren="true">
-
-                        <View
-                            android:id="@+id/flaskXpFill"
-                            android:layout_width="match_parent"
-                            android:layout_height="35dp"
-                            android:layout_alignParentBottom="true"
-                            android:background="@drawable/bg_liquid_purple" />
-
-                        <TextView
-                            android:id="@+id/flaskXpIcon"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="⭐"
-                            android:textSize="20sp" />
-                    </RelativeLayout>
-
-                    <TextView
-                        android:id="@+id/flaskXpLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="XP"
-                        android:textColor="@color/text_primary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:paddingTop="4dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 3. Pet Name & Level ABOVE Habitat Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="bottom"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:id="@+id/petNameText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="[Sala Vazia]"
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/petLevelText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=" • Nível --"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:paddingStart="4dp" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <TextView
-                    android:id="@+id/petHabitatStatusBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_input_field"
-                    android:text="Habitat Livre"
-                    android:textColor="@color/hero_banner_text"
+                    android:text="🎨 Color"
+                    android:textColor="@color/tmpl_tx"
                     android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp" />
-            </LinearLayout>
+                    android:textStyle="bold" />
 
-            <!-- 4. Hero Card: Habitat Playground (Expanded ~220dp, Clean, No Text Inside) -->
-            <FrameLayout
-                android:id="@+id/heroCard"
-                android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:background="@drawable/bg_habitat_card"
-                android:clipChildren="true"
-                android:layout_marginBottom="8dp">
-
-                <!-- Decorative Habitat Floor Accent -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="36dp"
-                    android:layout_gravity="bottom"
-                    android:background="#15FFFFFF" />
-
-                <!-- Free Roaming Bitmon Avatar -->
+                <!-- Coins Pill -->
                 <TextView
-                    android:id="@+id/petAvatarEmoji"
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_nav_active"
-                    android:text="👾"
-                    android:textSize="40sp"
-                    android:gravity="center"
-                    android:elevation="4dp" />
-            </FrameLayout>
-
-            <!-- Carousel Pagination Dots -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:paddingTop="4dp"
-                android:paddingBottom="14dp">
-
-                <TextView
+                    android:id="@+id/homeCoinsPill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="●   ○   ○"
-                    android:textColor="@color/nav_active"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <!-- 5. Section: Services -> Serviços & Conexões (Grid de 3 Colunas) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Serviços &amp; Conexões"
-                android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:paddingBottom="10dp" />
-
-            <!-- Row 1 (3 Cards: Alimentar, Brincar, Troca 4G) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
-
-                <!-- Card 1: Alimentar (Pastel Blue) -->
-                <LinearLayout
-                    android:id="@+id/btnFeed"
-                    android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_blue"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginEnd="4dp"
-                    android:padding="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🍖"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Alimentar"
-                        android:textColor="@color/card_text_blue"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="-20% Fome"
-                        android:textColor="@color/card_text_blue"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- Card 2: Brincar (Pastel Aqua) -->
-                <LinearLayout
-                    android:id="@+id/btnPlay"
-                    android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_aqua"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:padding="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="⚽"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Brincar"
-                        android:textColor="@color/card_text_aqua"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="+25 XP"
-                        android:textColor="@color/card_text_aqua"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- Card 3: Troca Nuvem 4G (Pastel Pink) -->
-                <LinearLayout
-                    android:id="@+id/btnCloudRelayCard"
-                    android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_pink"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginStart="4dp"
-                    android:padding="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="☁️"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Troca 4G"
-                        android:textColor="@color/card_text_pink"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Nuvem"
-                        android:textColor="@color/card_text_pink"
-                        android:textSize="10sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Row 2 (3 Cards: Trazer PC, Devolver PC, Radar LAN) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="16dp">
-
-                <!-- Card 4: Trazer do PC (Pastel Mint) -->
-                <LinearLayout
-                    android:id="@+id/btnCheckout"
-                    android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_mint"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginEnd="4dp"
-                    android:padding="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🚀"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Trazer PC"
-                        android:textColor="@color/card_text_mint"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Checkout"
-                        android:textColor="@color/card_text_mint"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- Card 5: Devolver ao PC (Pastel Purple) -->
-                <LinearLayout
-                    android:id="@+id/btnCheckin"
-                    android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_purple"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginEnd="2dp"
-                    android:padding="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🏠"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Devolver"
-                        android:textColor="@color/card_text_purple"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Checkin"
-                        android:textColor="@color/card_text_purple"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- Card 6: Radar LAN (Pastel Green) -->
-                <LinearLayout
-                    android:id="@+id/btnScanLan"
-                    android:layout_width="0dp"
-                    android:layout_height="96dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card_green"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:layout_marginStart="4dp"
-                    android:padding="8dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📡"
-                        android:textSize="24sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Radar LAN"
-                        android:textColor="@color/card_text_green"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Buscar UDP"
-                        android:textColor="@color/card_text_green"
-                        android:textSize="10sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- 6. Interactive Console Card (Inputs & Results) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_console_card"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:layout_marginBottom="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚡ Centro de Operações"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:paddingBottom="10dp" />
-
-                <!-- IP Direct Input Row -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="10dp">
-
-                    <EditText
-                        android:id="@+id/editSearchTarget"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:hint="IP do PC (ex: 192.168.1.3:8081)"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_dim"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:textSize="13sp"
-                        android:background="@drawable/bg_input_field"
-                        android:layout_marginEnd="8dp" />
-
-                    <Button
-                        android:id="@+id/btnLocate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Conectar"
-                        android:textColor="@color/text_white"
-                        android:background="@drawable/bg_button_primary" />
-                </LinearLayout>
-
-                <!-- Cloud Relay Server & Code Row -->
-                <EditText
-                    android:id="@+id/editRelayServer"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:hint="Servidor Relay: http://192.168.1.3:8082"
-                    android:text="http://192.168.1.3:8082"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_dim"
+                    android:background="@drawable/bg_pill_white"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:textSize="12sp"
-                    android:background="@drawable/bg_input_field"
-                    android:layout_marginBottom="8dp" />
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="🪙 120"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
+            <!-- Alert Banner (Capsule Banner) -->
+            <LinearLayout
+                android:id="@+id/homeAlertBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_camp_banner"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/homeAlertIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⚠️"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/homeAlertText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:text="Draco: com muita fome"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </RelativeLayout>
+
+    <!-- ========================================== -->
+    <!-- 2. SCREEN: FARM / INTERACT (Spotlight & Ações) -->
+    <!-- ========================================== -->
+    <RelativeLayout
+        android:id="@+id/screenFarm"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/game_violet_bg"
+        android:visibility="gone">
+
+        <!-- Top HUD Bar: Back, Pet Selector, Coins -->
+        <LinearLayout
+            android:id="@+id/farmTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp">
+
+            <Button
+                android:id="@+id/btnFarmBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_pill_white"
+                android:text="‹"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnFarmPrevPet"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:text="‹"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/farmDotIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="●  ○  ○"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnFarmNextPet"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:text="›"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/farmCoinsPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_white"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:text="🪙 120"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Spotlight Stage & Interaction Container (Scrollable with margin to avoid dock overlap) -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/farmTopBar"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="96dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <!-- Spotlight Platform Area -->
+                <RelativeLayout
+                    android:id="@+id/farmPastureArea"
+                    android:layout_width="260dp"
+                    android:layout_height="220dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_gravity="center_horizontal">
+
+                    <!-- Glow platform at base -->
+                    <View
+                        android:layout_width="220dp"
+                        android:layout_height="80dp"
+                        android:layout_alignParentBottom="true"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_spotlight_platform" />
+
+                    <!-- Creature Container inside Spotlight -->
+                    <RelativeLayout
+                        android:id="@+id/farmCreatureContainer"
+                        android:layout_width="160dp"
+                        android:layout_height="170dp"
+                        android:layout_centerInParent="true"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <!-- Speech Bubble -->
+                        <TextView
+                            android:id="@+id/farmSpeechBubble"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentTop="true"
+                            android:layout_centerHorizontal="true"
+                            android:background="@drawable/bg_speech_bubble"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="5dp"
+                            android:paddingBottom="5dp"
+                            android:text="Nham nham! 🍖"
+                            android:textColor="@color/tmpl_tx"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <!-- Creature Avatar Sprite (Graphics / PNG) -->
+                        <ImageView
+                            android:id="@+id/farmCreatureAvatarImage"
+                            android:layout_width="110dp"
+                            android:layout_height="110dp"
+                            android:layout_centerInParent="true"
+                            android:src="@drawable/sprite_mon_1"
+                            android:scaleType="fitCenter"
+                            android:visibility="visible" />
+
+                        <!-- Creature Avatar Sprite (Emoji mode) -->
+                        <TextView
+                            android:id="@+id/farmCreatureAvatar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerInParent="true"
+                            android:text="🦎"
+                            android:textSize="72sp"
+                            android:visibility="gone" />
+
+                        <!-- Mood Badge -->
+                        <TextView
+                            android:id="@+id/farmMoodBadge"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_alignParentTop="true"
+                            android:layout_alignParentEnd="true"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_badge_mood"
+                            android:gravity="center"
+                            android:text="🍖"
+                            android:textSize="14sp" />
+
+                        <!-- Pixel Name Tag -->
+                        <TextView
+                            android:id="@+id/farmCreatureNameTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentBottom="true"
+                            android:layout_centerHorizontal="true"
+                            android:background="@drawable/bg_pill_white"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingBottom="3dp"
+                            android:text="Draco"
+                            android:textColor="@color/tmpl_tx"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
+                </RelativeLayout>
+
+                <!-- 3 Hero Action Buttons (Directly below creature) -->
                 <LinearLayout
+                    android:id="@+id/farmHeroActionRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="10dp">
-
-                    <EditText
-                        android:id="@+id/editTradeCode"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:hint="Código 4G (ex: 834-291)"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_dim"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:textSize="13sp"
-                        android:background="@drawable/bg_input_field"
-                        android:layout_marginEnd="8dp" />
+                    android:layout_marginTop="10dp">
 
                     <Button
-                        android:id="@+id/btnClaimRelay"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="📥 Resgatar"
-                        android:textColor="@color/text_white"
-                        android:background="@drawable/bg_button_primary" />
+                        android:id="@+id/btnActionFeed"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_interact_hero_btn"
+                        android:text="Alimentar\n+20"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:drawableTop="@drawable/ic_action_feed"
+                        android:drawablePadding="2dp" />
+
+                    <Button
+                        android:id="@+id/btnActionPlay"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_interact_hero_btn"
+                        android:text="Brincar\n+25 XP"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:drawableTop="@drawable/ic_action_play"
+                        android:drawablePadding="2dp" />
+
+                    <Button
+                        android:id="@+id/btnActionRest"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_interact_hero_btn"
+                        android:text="Descansar\nEnergia"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:drawableTop="@drawable/ic_action_rest"
+                        android:drawablePadding="2dp" />
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/btnDepositRelay"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:text="📤 Depositar Bitmon na Nuvem"
-                    android:textColor="@color/accent_primary"
-                    android:background="@drawable/bg_category_pill"
-                    android:layout_marginBottom="12dp" />
-
-                <!-- Results Log View -->
-                <TextView
-                    android:id="@+id/txtResults"
+                <!-- Stats & Detail Card -->
+                <LinearLayout
+                    android:id="@+id/farmCarePanel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_input_field"
-                    android:textColor="@color/text_primary"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_panel_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <!-- Pet Name, Level, Element Tag -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:id="@+id/farmPanelPetName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Draco"
+                            android:textColor="@color/tmpl_tx"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/farmPanelPetLevel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_white"
+                            android:layout_marginStart="8dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="2dp"
+                            android:paddingBottom="2dp"
+                            android:text="Nv 5"
+                            android:textColor="@color/tmpl_pr"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/farmPanelPetMood"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:text="Com muita fome"
+                            android:textColor="@color/tmpl_mu"
+                            android:textSize="12sp"
+                            android:textStyle="italic" />
+                    </LinearLayout>
+
+                    <!-- 3 Stat Bars (Fome, Energia, Feliz) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <!-- Fome -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginEnd="6dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🍖" android:textSize="13sp" />
+                            <ProgressBar
+                                android:id="@+id/progFarmHunger"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="8dp"
+                                android:layout_weight="1"
+                                android:layout_marginStart="4dp"
+                                android:max="100"
+                                android:progress="80"
+                                android:progressTint="@color/tmpl_stat_fome" />
+                            <TextView android:id="@+id/txtFarmHungerVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="80" android:textColor="@color/tmpl_tx" android:textSize="10sp" android:textStyle="bold" android:layout_marginStart="3dp" />
+                        </LinearLayout>
+
+                        <!-- Energia -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginEnd="6dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚡" android:textSize="13sp" />
+                            <ProgressBar
+                                android:id="@+id/progFarmEnergy"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="8dp"
+                                android:layout_weight="1"
+                                android:layout_marginStart="4dp"
+                                android:max="100"
+                                android:progress="70"
+                                android:progressTint="@color/tmpl_stat_energia" />
+                            <TextView android:id="@+id/txtFarmEnergyVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="70" android:textColor="@color/tmpl_tx" android:textSize="10sp" android:textStyle="bold" android:layout_marginStart="3dp" />
+                        </LinearLayout>
+
+                        <!-- Feliz -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="💖" android:textSize="13sp" />
+                            <ProgressBar
+                                android:id="@+id/progFarmHappy"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="8dp"
+                                android:layout_weight="1"
+                                android:layout_marginStart="4dp"
+                                android:max="100"
+                                android:progress="90"
+                                android:progressTint="@color/tmpl_stat_feliz" />
+                            <TextView android:id="@+id/txtFarmHappyVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="90" android:textColor="@color/tmpl_tx" android:textSize="10sp" android:textStyle="bold" android:layout_marginStart="3dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- XP Bar -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="XP"
+                            android:textColor="@color/tmpl_mu"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/progFarmXp"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="0dp"
+                            android:layout_height="8dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:max="100"
+                            android:progress="45"
+                            android:progressTint="@color/tmpl_stat_xp" />
+
+                        <TextView
+                            android:id="@+id/txtFarmXpVal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="45/100"
+                            android:textColor="@color/tmpl_tx"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+    </RelativeLayout>
+
+    <!-- ========================================== -->
+    <!-- 3. SCREEN: LIST (Coleção Bitmon Grid)      -->
+    <!-- ========================================== -->
+    <ScrollView
+        android:id="@+id/screenList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/game_violet_bg"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="96dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- List Top Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingBottom="12dp">
+
+                <Button
+                    android:id="@+id/btnListBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:text="‹"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtListTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Coleção Bitmon"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/listCoinsPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_white"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="🪙 120"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Filter Tabs -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingBottom="14dp">
+
+                <Button
+                    android:id="@+id/btnTabAll"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_interact_hero_btn"
+                    android:text="Todos (10)"
+                    android:textColor="#FFFFFF"
                     android:textSize="12sp"
-                    android:padding="12dp"
-                    android:text="Pronto para conexões locais ou na nuvem."
-                    android:lineSpacingExtra="3dp" />
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnTabNeed"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_white"
+                    android:text="Na Equipe (1)"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Collection Grid Container (Dynamically 3 columns) -->
+            <LinearLayout
+                android:id="@+id/collectionItemsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <!-- Dynamically populated grid rows -->
             </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
 
-    <!-- 7. Bottom Floating Pill Navigation -->
-    <LinearLayout
-        android:id="@+id/bottomNav"
-        android:layout_width="220dp"
-        android:layout_height="56dp"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_marginBottom="18dp"
-        android:background="@drawable/bg_bottom_nav"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:elevation="8dp">
-
-        <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="16dp">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_nav_active" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:text="🏠"
-                android:textSize="18sp"
-                android:gravity="center" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/navRadar"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:text="📅"
-            android:textSize="20sp"
-            android:gravity="center"
-            android:layout_marginEnd="16dp" />
-
-        <TextView
-            android:id="@+id/navProfile"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:text="👤"
-            android:textSize="20sp"
-            android:gravity="center" />
-    </LinearLayout>
-    </RelativeLayout>
-
-    <!-- 2. IMMERSIVE FARM NATURE VIEW (mobiledeisignfarm.jpg) -->
-    <RelativeLayout
-        android:id="@+id/farmViewLayout"
+    <!-- ========================================== -->
+    <!-- 4. SCREEN: PROFILE (Perfil & Conexões)     -->
+    <!-- ========================================== -->
+    <ScrollView
+        android:id="@+id/screenProfile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_farm_meadow"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="96dp"
         android:visibility="gone">
 
-        <!-- Top-Down Nature Props (Flowers, Clovers, Rocks, Log) -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentTop="true"
-            android:layout_marginTop="70dp"
-            android:layout_marginStart="24dp"
-            android:text="🍀   🌸\n  🌿"
-            android:textSize="20sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentTop="true"
-            android:layout_marginTop="120dp"
-            android:layout_marginEnd="28dp"
-            android:text="🍄   🍀\n   🌼"
-            android:textSize="20sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="160dp"
-            android:text="🪵"
-            android:textSize="40sp" />
-
-        <!-- Top Bar: Back Button & Farm Title Pill -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="18dp"
-            android:paddingBottom="10dp">
+            android:orientation="vertical">
 
-            <Button
-                android:id="@+id/btnExitFarm"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:text="🔙 Painel"
-                android:textColor="@color/text_white"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:background="@drawable/bg_button_primary"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp" />
+            <!-- Profile Top Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingBottom="12dp">
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                <Button
+                    android:id="@+id/btnProfileBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:text="‹"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
 
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Perfil &amp; Transferência"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Trainer Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_opt_tile"
+                android:padding="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="14dp">
+
+                <TextView
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:text="👾"
+                    android:textSize="28sp"
+                    android:gravity="center" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Treinador Ash"
+                        android:textColor="@color/tmpl_tx"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Total: 20 Bitmons • 1 na Equipe"
+                        android:textColor="@color/tmpl_mu"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Theme & Visual Style Customization Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_opt_tile"
+                android:padding="16dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🎨 Pacote Visual &amp; Tema"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Personalize os sprites das criaturas e o estilo do jogo:"
+                    android:textColor="@color/tmpl_mu"
+                    android:textSize="12sp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="12dp" />
+
+                <!-- 3 Selectable Theme Pills -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnThemeColor"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_interact_hero_btn"
+                        android:text="🌈 Colorido"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnThemeRetro"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_pill_white"
+                        android:text="🕹️ Retro P&amp;B"
+                        android:textColor="@color/tmpl_tx"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnThemeEmoji"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_white"
+                        android:text="💬 Emojis"
+                        android:textColor="@color/tmpl_tx"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Transfer Hub Card: Enviar e Receber Bitmon -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_opt_tile"
+                android:padding="16dp"
+                android:orientation="vertical"
+                android:layout_marginBottom="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔄 Central de Transferência"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mova suas criaturas livremente entre Celular, PC e Nuvem."
+                    android:textColor="@color/tmpl_mu"
+                    android:textSize="12sp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="14dp" />
+
+                <!-- Dois botões principais: Enviar e Receber -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <!-- Botão Enviar Bitmon -->
+                    <Button
+                        android:id="@+id/btnSendBitmon"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_dock_btn_on"
+                        android:text="📤 Enviar Bitmon"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <!-- Botão Receber Bitmon -->
+                    <Button
+                        android:id="@+id/btnReceiveBitmon"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_pill_white"
+                        android:text="📥 Receber Bitmon"
+                        android:textColor="@color/tmpl_tx"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Toque em Enviar ou Receber para escolher o canal (QR Code, Wi-Fi LAN ou Nuvem)."
+                    android:textColor="@color/tmpl_mu"
+                    android:textSize="11sp"
+                    android:paddingTop="12dp" />
+            </LinearLayout>
+
+            <!-- Results & Status Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_opt_tile"
+                android:padding="16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📡 Status da Conexão &amp; Histórico"
+                    android:textColor="@color/tmpl_tx"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtResults"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="8dp"
+                    android:text="Pronto para transferir criaturas."
+                    android:textColor="@color/tmpl_mu"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ========================================== -->
+    <!-- 5. FLOATING BOTTOM DOCK NAVIGATION (UNIFIED) -->
+    <!-- ========================================== -->
+    <LinearLayout
+        android:id="@+id/dockNav"
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_dock_nav"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:elevation="8dp">
+
+        <!-- Tab 1: Home (Acampamento) -->
+        <LinearLayout
+            android:id="@+id/dockHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/bg_dock_btn_on"
+            android:clickable="true"
+            android:focusable="true">
             <TextView
-                android:id="@+id/farmPetNameBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_nav_active"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
-                android:text="🐾 Sparky • Fazenda"
-                android:textColor="@color/text_white"
-                android:textSize="12sp"
+                android:text="🏕️"
+                android:textSize="18sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Início"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="9sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Wide Open Pasture Roaming Area -->
-        <FrameLayout
-            android:id="@+id/farmPastureArea"
-            android:layout_width="match_parent"
+        <!-- Tab 2: Farm (Cuidados) -->
+        <LinearLayout
+            android:id="@+id/dockFarm"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginTop="70dp"
-            android:layout_marginBottom="120dp">
-
-            <!-- Floating Reaction Emoji (Shows food, heart, soccer ball on action) -->
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
             <TextView
-                android:id="@+id/farmReactionEmoji"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginBottom="60dp"
-                android:text="💖"
-                android:textSize="32sp"
-                android:visibility="invisible" />
-
-            <!-- Roaming Bitmon Creature Avatar in Farm -->
+                android:text="🍖"
+                android:textSize="18sp" />
             <TextView
-                android:id="@+id/farmPetAvatar"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_avatar_circle"
-                android:gravity="center"
-                android:text="👾"
-                android:textSize="48sp"
-                android:elevation="6dp" />
-        </FrameLayout>
-
-        <!-- Bottom Action Deck (Card Fan from mobiledeisignfarm.jpg) -->
-        <LinearLayout
-            android:id="@+id/farmActionDeck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            android:background="@drawable/bg_farm_dock"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="18dp"
-            android:elevation="10dp">
-
-            <!-- Card 1: Feed -->
-            <LinearLayout
-                android:id="@+id/btnFarmFeed"
-                android:layout_width="0dp"
-                android:layout_height="78dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="3dp"
-                android:background="@drawable/bg_farm_action_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🍖"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
-                    android:text="Alimentar"
-                    android:textColor="@color/card_text_blue"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="-20% Fome"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="9sp" />
-            </LinearLayout>
-
-            <!-- Card 2: Play -->
-            <LinearLayout
-                android:id="@+id/btnFarmPlay"
-                android:layout_width="0dp"
-                android:layout_height="78dp"
-                android:layout_weight="1"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="2dp"
-                android:background="@drawable/bg_farm_action_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚽"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
-                    android:text="Brincar"
-                    android:textColor="@color/card_text_aqua"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="+25 XP"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="9sp" />
-            </LinearLayout>
-
-            <!-- Card 3: Rest -->
-            <LinearLayout
-                android:id="@+id/btnFarmRest"
-                android:layout_width="0dp"
-                android:layout_height="78dp"
-                android:layout_weight="1"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="2dp"
-                android:background="@drawable/bg_farm_action_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="💤"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
-                    android:text="Descansar"
-                    android:textColor="@color/card_text_purple"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="100% Energia"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="9sp" />
-            </LinearLayout>
-
-            <!-- Card 4: Pet -->
-            <LinearLayout
-                android:id="@+id/btnFarmPet"
-                android:layout_width="0dp"
-                android:layout_height="78dp"
-                android:layout_weight="1"
-                android:layout_marginStart="3dp"
-                android:background="@drawable/bg_farm_action_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="💖"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
-                    android:text="Carinho"
-                    android:textColor="@color/card_text_pink"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="+Feliz"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="9sp" />
-            </LinearLayout>
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cuidados"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="9sp"
+                android:textStyle="bold" />
         </LinearLayout>
-    </RelativeLayout>
+
+        <!-- Tab 3: Coleção -->
+        <LinearLayout
+            android:id="@+id/dockCollection"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📖"
+                android:textSize="19sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Coleção"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Tab 4: Troca / Perfil -->
+        <LinearLayout
+            android:id="@+id/dockProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔄"
+                android:textSize="19sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Troca"
+                android:textColor="@color/tmpl_tx"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 
 </RelativeLayout>
