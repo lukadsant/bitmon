@@ -153,7 +153,7 @@ Inicia o simulador em tempo real com animação de respiração, sono e controle
 #### 📖 Tradutor Semântico (Lore e Prompts de IA)
 Traduz os 64 bytes para biologia descritiva em português e prompt pronto para IAs gerarem arte em 4K ou modelos 3D:
 ```bash
-./bitmon describe naja.bitmon
+./bitmon describe examples/samples/naja.bitmon
 ```
 
 #### 🔍 Inspecionar Criatura
@@ -224,9 +224,15 @@ go run ./cmd/relay 8082
 
 #### 📱 Cliente Nativo Android (Zero Sandbox de Navegador)
 Disponível em [`clients/android/`](clients/android/):
-- **UDP Broadcast:** Utiliza `DatagramSocket` e `WifiManager.MulticastLock` na porta `9999` para descobrir PCs e dispositivos na rede local mesmo quando navegadores móveis bloqueiam sockets de rede.
+- **UDP Broadcast & Multicast:** Utiliza `DatagramSocket` e `WifiManager.MulticastLock` na porta `9999` para descobrir PCs e dispositivos na rede local mesmo quando navegadores móveis bloqueiam sockets de rede.
 - **Leitor Binário Nativo:** Decodifica e codifica os 64 bytes com CRC32 IEEE 802.3 em Kotlin puro.
-- **Cuidados Offline:** Tela LCD retrô para alimentar, brincar e sincronizar de volta com o PC com 1 toque.
+- **Acampamento, Coleção e Cuidados Offline:** Interface com acampamento interativo, grid de coleção, tela de cuidados com decaimento em tempo real, notificações e widget nativo.
+- **Pacotes Visuais Ativáveis:** Alterne instantaneamente entre **Moderno HD (Colorido)**, **Retrô Pixel Art (P&B / estilo Game Boy)** ou **Emoji Clássico**.
+
+#### 💻 Cliente Nativo Desktop Windows (Shimeji & Farm Hub em Rust)
+Disponível em [`clients/desktop/`](clients/desktop/):
+- **Mascote na Área de Trabalho (Shimeji):** Compilado em Rust puro via Win32 API (~450 KB, sem Electron), caminha sobre a barra de tarefas sem roubar foco das suas janelas.
+- **System Tray + Fazenda Nativa:** Gerencie até 6 Bitmons locais, faça mitose, gere QR Codes nativos, descubra nós na LAN via UDP ou transfira pelo Cloud Relay.
 
 #### 🖼️ Exportador de Imagem PNG em Alta Resolução
 Gera uma imagem `.png` em pixel art nítida (ex: 256x256 pixels com escala 16x):
@@ -260,7 +266,7 @@ Inspeciona os bytes brutos ou converte para JSON:
 
 Como o Bitmon é um protocolo aberto, qualquer pessoa pode criar geradores ou leitores em qualquer linguagem.
 
-Veja como é simples gerar um Bitmon válido de 64 bytes em **Python puro** com apenas 30 linhas ([examples/python/generator.py](file:///home/lukadsant/wslcode/bitmon/examples/python/generator.py)):
+Veja como é simples gerar um Bitmon válido de 64 bytes em **Python puro** com apenas 30 linhas ([examples/python/generator.py](examples/python/generator.py)):
 
 ```python
 import struct, time, os, zlib
@@ -294,13 +300,38 @@ Consulte o guia completo:
 ### 🌐 Redes, Modelo OSI e Pilares de Protocolos na Prática
 O Bitmon foi projetado como um estudo aprofundado de redes de computadores, implementando desde pacotes binários brutos até descoberta P2P via UDP e sessões atômicas.
 Consulte os guias técnicos de revisão:
-👉 **[Módulos 1 a 16: Fundamentos de Redes no Bitmon](docs/fundamentosredes.md)**
-👉 **[Módulo 5A: Guia Completo do Modelo OSI no Bitmon Protocol](docs/NETWORKING_OSI.md)**
-👉 **[Módulo 5B: Os 6 Pilares dos Protocolos de Comunicação](docs/NETWORK_PROTOCOL_PILLARS.md)**
-👉 **[Módulo 5C: Comparativo Modelo TCP/IP vs. Modelo OSI](docs/TCPIP_VS_OSI_MODELS.md)**
+- 👉 **[Módulos 1 a 16: Fundamentos de Redes no Bitmon](docs/fundamentosredes.md)**
+- 👉 **[Módulos 17 a 20: Troubleshooting, Nuvem e Sistemas Numéricos](docs/MODULOS_17_A_20.md)**
+- 👉 **[Módulo 5A: Guia Completo do Modelo OSI no Bitmon Protocol](docs/NETWORKING_OSI.md)**
+- 👉 **[Módulo 5B: Os 6 Pilares dos Protocolos de Comunicação](docs/NETWORK_PROTOCOL_PILLARS.md)**
+- 👉 **[Módulo 5C: Comparativo Modelo TCP/IP vs. Modelo OSI](docs/TCPIP_VS_OSI_MODELS.md)**
+
+### 🧠 Pesquisa & Arquitetura Futura
+- 👉 **[Arquitetura de IA Biológica (FlyWire) & Protocolo Modular TLV](docs/FLYMON_ARCHITECTURE.md)**
 
 ---
 
-## 📄 Licença
+## 📁 Estrutura do Repositório
+
+```text
+bitmon/
+├── SPEC.md                 # Especificação técnica do formato binário de 64 bytes
+├── cmd/                    # Executáveis CLI (bitmon e servidor cloud relay)
+├── pkg/                    # Pacotes Go (codec binário, farm, portal web, LAN UDP, relay, render)
+├── clients/
+│   ├── android/            # Cliente nativo Android (Kotlin + Gradle)
+│   └── desktop/            # Cliente nativo Windows Shimeji & Farm Hub (Rust Win32)
+├── docs/                   # Guias de redes, conversores e arquitetura futura
+├── examples/
+│   ├── python/             # Gerador interoperável de 64 bytes em Python
+│   └── samples/            # Arquivos .bitmon e sprites PNG de exemplo
+└── draco.bitmon            # Criatura de exemplo pronta para testes rápidos
+```
+
+---
+
+## 📄 Licença & Créditos
 
 Protocolo e código abertos sob a licença [MIT](LICENSE). Qualquer desenvolvedor, maker ou artista é livre para implementar o protocolo Bitmon em qualquer hardware, software ou jogo.
+
+Avisos e atribuições de recursos de terceiros podem ser consultados em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

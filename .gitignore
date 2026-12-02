@@ -1,0 +1,38 @@
+# Compiled binaries
+/bitmon
+*.exe
+*.apk
+*.aab
+*.so
+*.dylib
+
+# Rust (Desktop Client)
+target/
+clients/desktop/target/
+
+# Android / Gradle
+clients/android/.gradle/
+clients/android/build/
+clients/android/*/build/
+clients/android/local.properties
+*.keystore
+*.jks
+
+# OS / WSL / Editors
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*.log
+
+# Local agent / scratch directories
+.superpowers/
